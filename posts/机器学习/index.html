@@ -1,0 +1,821 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"><title>机器学习 | Zeno Qin的个人博客</title><meta name="keywords" content="ai"><meta name="author" content="Zeno Qin"><meta name="copyright" content="Zeno Qin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#18171d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-touch-fullscreen" content="yes"><meta name="apple-mobile-web-app-title" content="机器学习"><meta name="application-name" content="机器学习"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="#18171d"><meta property="og:type" content="article"><meta property="og:title" content="机器学习"><meta property="og:url" content="https://che77a38.github.io/posts/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/index.html"><meta property="og:site_name" content="Zeno Qin的个人博客"><meta property="og:description" content="机器学习相关知识   **机器学习（Machine Learning，ML）**核心思想：让机器从数据里自动学习规律，而不是人写死全部规则。$$机器学习三大范式：监督学习、无监督学习、强化学习$$核心区分标准：模型拿到什么样的学习信号、学习目标是什么  一句话前置：  监督学习：人类给答案，学映射"><meta property="og:locale" content="zh-CN"><meta property="og:image" content="https://che77a38.github.io/img/Avatar.jpeg"><meta property="article:author" content="Zeno Qin"><meta property="article:tag"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://che77a38.github.io/img/Avatar.jpeg"><meta name="description" content="机器学习相关知识   **机器学习（Machine Learning，ML）**核心思想：让机器从数据里自动学习规律，而不是人写死全部规则。$$机器学习三大范式：监督学习、无监督学习、强化学习$$核心区分标准：模型拿到什么样的学习信号、学习目标是什么  一句话前置：  监督学习：人类给答案，学映射"><link rel="shortcut icon" href="/favicon.ico"><link rel="canonical" href="https://che77a38.github.io/posts/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/"><link rel="preconnect" href="//cdn.cbd.int"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><meta name="google-site-verification" content="xxx"/><meta name="baidu-site-verification" content="code-xxx"/><meta name="msvalidate.01" content="xxx"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.cbd.int/node-snackbar@0.1.16/dist/snackbar.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.cbd.int/@fancyapps/ui@6.1.6/dist/fancybox/fancybox.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  linkPageTop: undefined,
+  peoplecanvas: {"enable":true,"img":"https://upload-bbs.miyoushe.com/upload/2024/07/27/125766904/ba62475f396df9de3316a08ed9e65d86_5680958632268053399..png"},
+  postHeadAiDescription: {"enable":true,"gptName":"AnZhiYu","mode":"local","switchBtn":false,"btnLink":"https://afdian.net/item/886a79d4db6711eda42a52540025c377","randomNum":3,"basicWordCount":1000,"key":"xxxx","Referer":"https://xx.xx/"},
+  diytitle: {"enable":true,"leaveTitle":"w(ﾟДﾟ)w 不要走！再看看嘛！","backTitle":"♪(^∇^*)欢迎肥来！"},
+  LA51: undefined,
+  greetingBox: undefined,
+  twikooEnvId: '',
+  commentBarrageConfig:undefined,
+  music_page_default: "nav_music",
+  root: '/',
+  preloader: {"source":3},
+  friends_vue_info: undefined,
+  navMusic: true,
+  mainTone: undefined,
+  authorStatus: undefined,
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"languages":{"hits_empty":"找不到您查询的内容：${query}"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"简","rightMenuMsgToTraditionalChinese":"转为繁体","rightMenuMsgToSimplifiedChinese":"转为简体"},
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":330},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    simplehomepage: true,
+    post: false
+  },
+  runtime: '天',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"copy":true,"copyrightEbable":true,"limitCount":50,"languages":{"author":"作者: Zeno Qin","link":"链接: ","source":"来源: Zeno Qin的个人博客","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。","copySuccess":"复制成功，复制和转载请标注本文地址"}},
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"你已切换为繁体","cht_to_chs":"你已切换为简体","day_to_night":"你已切换为深色模式","night_to_day":"你已切换为浅色模式","bgLight":"#425AEF","bgDark":"#1f1f1f","position":"top-center"},
+  source: {
+    justifiedGallery: {
+      js: 'https://cdn.cbd.int/flickr-justified-gallery@2.2.0/dist/fjGallery.min.js',
+      css: 'https://cdn.cbd.int/flickr-justified-gallery@2.2.0/dist/fjGallery.css'
+    }
+  },
+  isPhotoFigcaption: false,
+  islazyload: true,
+  isAnchor: false,
+  shortcutKey: undefined,
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  configTitle: 'Zeno Qin的个人博客',
+  title: '机器学习',
+  postAI: '',
+  pageFillDescription: '基础数学定义, 线性代数基础, 向量距离度量, 马氏卡方校验, 统计度量, 协方差、相关系数, 集合与二值特征度量, 信息论 amp 分布差异, 熵、互信息, 概率分布散度 x2F 度量, 序列x2F时序度量, 拟合与损失函数, 优化相关基础, 异常检测, 离群点x2F异常点介绍, 难点, 异常检测算法的分类, 异常检测的经典思想模型, 统计检验方法, 基于偏差的方法, 基于距离的方法, 基于密度的方法, 深度学习方法–Autoencoder, 方法盘点, 传统统计方法, 四分位距法, Z-score, Z-score, 箱线图法, 机器学习方法, 孤立森林算法, 理解, 具体步骤, 常数 𝑐(𝑛)的计算, 实现代码, 适用场景, 其他更高级的算法, 传统机器学习算法, 距离度量速查, 强化学习机器学习相关知识机器学习核心思想让机器从数据里自动学习规律而不是人写死全部规则机器学习三大范式监督学习无监督学习强化学习核心区分标准模型拿到什么样的学习信号学习目标是什么一句话前置监督学习人类给答案学映射无监督学习不给答案找内在结构强化学习不给标准答案给奖惩在交互里学决策范式学习信号数据形式核心目标典型痛点监督学习人工标签成对标注样本学习映射预测标注贵标签噪声无监督学习数据内部相似性分布只有无标签挖掘数据隐藏结构评估困难结果难解释强化学习奖励与环境交互实时生成轨迹学习序列决策策略最大化长期回报奖励稀疏探索利用权衡机器学习传统机器学习随机森林深度学习用多层神经网络强化学习智能体环境奖励试错学习深度强化学习神经网络做强化学习传统机器学习逻辑回归决策树随机森林高斯混合模型马氏距离欧式距离这些度量配套算法等深度学习神经网络相关见深度学习传统机器学习特点特征大多需要人工设计人工特征工程数据量不大的时候效果也不错模型相对简单可解释性更好深度学习是机器学习里基于深度神经网络的分支特点多层神经网络可以自动提取特征不用手工设计大量特征非常吃大数据算力代表等缺点黑盒小数据集容易过拟合机器学习实现聪明的一大套方法深度学习机器学习里面模仿人脑神经元的那一套方法本篇聚焦传统机器学习深度学习的内容单独成篇深度学习目录基础数学定义距离度量散度损失函数优化基础异常检测离群点异常点的体系化方法传统机器学习算法待补充距离度量速查基础数学定义机器学习基础数学定义线性代数基础向量矩阵范数向量距离度量马氏余弦等统计度量协方差相关系数集合与二值特征度量杰卡德汉明信息论分布差异熵互信息概率分布散度度量巴氏序列时序度量编辑距离拟合与损失函数交叉熵等优化相关基础梯度雅可比海森等线性代数基础向量距离度量向量距离度量属于度量学习向量空间分析里的基础数学定义属于相似度相异度衡量函数经常被作为组件嵌入各类机器学习算法里欧氏距离向量空间里两点的直线距离各维度等权重对特征量纲敏感默认维度相互独立马氏距离借助协方差矩阵修正距离消除特征量纲差异与维度相关性的影响适合多元分布数据曼哈顿距离也叫城市街区距离各维度差值的绝对值之和相当于沿着坐标轴走的路径长度切比雪夫距离两点在所有维度差值里的最大值只要有一个维度差距大距离就大余弦距离由余弦相似度衍生衡量两个向量方向夹角不关心向量模长常用于文本高维特征相似度杰卡德距离基于集合交集并集计算相似度多用于离散集合二值特征比如标签集合闵可夫斯基距离通用公式曼哈顿欧氏切比雪夫都是它取不同值汉明距离等长二进制离散串之间对应位置取值不一样的位数常用于编码信号校验马氏卡方校验氏卡方检验本质就是用马氏距离算出来一个卡方值用来判断一组多维数据是不是和目标分布参考样本是一伙的一堆互相有关系的信号打包一起看整体是不是不对劲核心特点自动考虑信号之间的联动关系不怕量纲不一样不是随便用的如果信号本身是乱七八糟非高斯的就不能用平方马氏距离卡方分布判定工业里常直接叫马氏卡方校验多用于多变量异常检测残差校验传感器一致性校验滤波残差检验卡尔曼设备报文校验里很常见前提假设样本服从多元正态分布马氏距离不是普通直线距离它记住两件事每个信号自己波动多大信号之间是怎么联动的温度涨压力跟着涨这个关系算出一个总分这套观测组合离正常模式有多别扭卡方校验给刚才这个别扭分设一条警戒线如果别扭分超过警戒线判断异常统计度量协方差相关系数协方差衡量两个随机变量的同步变化趋势正负代表相关方向皮尔逊相关系数协方差归一化结果取值表征线性相关强弱衍生相关距离集合与二值特征度量杰卡德距离衡量集合重合程度适合标签集合距离图像分割常用对交集更敏感汉明距离等长离散二进制串对应位置取值不同的位数距离计数样本差异度量多用于生态样本组分对比重叠系数交集除以较小集合大小适配集合体量差距很大的场景信息论分布差异熵互信息信息熵随机变量不确定性的度量不确定性越高熵越大条件熵已知一个变量后另一个变量剩余的不确定性互信息两个随机变量共享信息量衡量非线性关联概率分布散度度量注意散度大多不满足三角不等式不属于严格数学度量工程上常当作距离使用散度相对熵衡量两个分布信息损失不对称散度散度对称平滑版本解决不对称问题距离推土机距离最优传输距离衡量分布之间的移动代价核心巴氏距离衡量两个分布重叠度常用于分类特征匹配距离巴氏同源取值对称稳定序列时序度量编辑距离两个字符串序列之间的最少操作数插入删除替换最长公共子序列两个序列最长公共子序列的长度动态时间归整允许时间轴伸缩的序列对齐距离比较两条长度速度不一致的曲线时常用详见算法动态时间归整拟合与损失函数均方误差平方损失对离群点惩罚重回归经典损失平均绝对误差绝对值损失对异常值鲁棒梯度恒定与的结合远处用近处用兼顾鲁棒性与平滑交叉熵分类任务核心损失和散度强关联衡量预测分布与真实标签分布差异优化相关基础梯度多元函数一阶偏导向量代表函数上升最快方向雅可比矩阵向量值函数的一阶偏导矩阵描述多维输入到多维输出的局部线性变换海森矩阵标量函数二阶偏导矩阵刻画函数曲率用于牛顿法判断极值拉格朗日乘子处理带约束优化问题异常检测异常就是偏离数据主要分布的点或者群体导致异常的原因有很多比如恶意行为系统故障蓄意欺诈等因此异常检测对于决策系统是必须的离群点异常点介绍异常点分类单点异常个体数据实例相对于其余数据被视为异常例如交易流水中的大额交易上下文异常时间序列一般是在有时间的序列集中才存在仅在特定上下文中异常单拿出来看不出异常集体异常连续性异常相关数据实例的集合相对于整个数据集是异常的对于单个值则不是两种可能性按无法预料的顺序发生值的组合是无法预料的难点大部分情况下数据是没有标签的各种成熟的监督学习没有用武之地区分噪音和异常点时难度很大甚至需要发挥一点点想象力和直觉当多种诈骗数据混合在一起区分不同的诈骗类型更难根本原因还是因为我们并不了解每一种诈骗定义异常检测算法的分类时序相关时序独立数据的变化是否依赖于时间维度全局局部每个点的参考对象是全局的点还是仅参考周围的点标签异常分数算法检测结果的输出形式不同异常分数可以对异常程度进行排序基于模型特性根据异常点的特性采用不同的算法直接建模时序相关下的异常检测滑动窗口根据不同场景可以选择或等组合进行计算马尔科夫链可用马尔科夫链来测时间序列发生的概率从而检测到那些发生概率低的异常序列时间序列聚类采用的方式计算不同时间序列间的距离减弱时间差的影响检测出那些高度相似的时序群组时序预测方法通过对已有时序的预测评估预测值与实际值的偏差是否过大从而判断某个时间点是否存在异常异常检测的经典思想模型这里提到的经典思想模型很少拿来直接使用但如今常用的流行算法都是基于这些原始模型的思想衍生出来的统计检验方法基本假设正常的数据遵循特定的分布形式并占了很大比例异常点的位置较正常点范围存在较大偏移存在的问题往往是均值和标准差都对异常值很敏感在实际计算的时候异常值也被包含在全部数据集里如基于偏差的方法给定一个数据集可以为局部子集或全局点集若一个点自身的值与整个集合的指标有过大的偏差则该点为异常点去除掉这个点后整个集合的方差会减小基本假设数据集最外围的点为异常点模型思想定义一个指标它表示当某个点从集合移除掉后方差降低的值基于距离的方法计算每个点与周围点的距离来判断该点是否为异常点基本假设正常点的周围存在多个近邻点而异常点分布在稀疏区域距离周围点的距离较远模型给定半径和比例假设对点进行检测若与点距离小于半径的点数对于全部点数的比例低于则该点为异常点基于密度的方法对比目标点的周围密度与其近邻点的周围密度基于两个密度值计算出相对密度作为异常分数基本假设正常点与其近邻点的密度是相近的而异常点的密度与其近邻点存在较大的差异开发该方法的动机基于距离的异常检测方法无法处理密度不同的情况针对右图若采用半径和比例固定会被识别为异常点而子集中的很多点的距离都比小也就会被识别为正常点若引入密度作为标准就会有不同的检测结果解决方法引入相对密度深度学习方法已迁移至独立成篇深度学习自编码器即自编码器是一种无监督学习模型包含两个部分编码器和解码器用来发现给定数据的压缩表示用来重建原始输入在训练时强迫选择最有信息量的特征最终保存在压缩表示中最终压缩后的表示就在中间的层中方法盘点有如下方法统计方法标准分数计算数据点距离均值的标准差数通常超过或小于的点被认为是异常点四分位距计算数据的四分位数和然后计算通常定义在以下或以上的点为异常点用于检测单变量数据集中的单个异常值该测试假设数据呈正态分布基于距离的方法均值聚类在进行均值聚类后距离其最近质心最远的点可以被认为是异常点基于密度的聚类该方法可以找出密度较低区域中的点认为它们是异常点局部离群因子基于密度的局部异常值检测方法通过比较点与其邻居的局部密度来判断是否是异常点机器学习方法孤立森林基于树的随机森林方法通过随机分割数据来检测异常点一种支持向量机方法适用于异常检测自编码器一种神经网络方法通过重构误差来检测异常点基于概率的方法高斯混合模型通过拟合数据的多峰分布来识别异常点贝叶斯方法通过计算数据点的概率分布来检测异常点可视化方法箱线图通过箱线图可以直观地看到异常点散点图特别适合二维数据通过观察数据点的分布情况来发现异常点结合滑动窗口动态检测异常点下面罗列几种方法传统统计方法四分位距法先要获取到完整的数据序列才能处理四分位距法是一种统计方法用于衡量数据的离散程度它通过计算数据的上四分位数和下四分位数之间的差值来描述数据的分散程度具体步骤如下首先将数据按大小顺序排列然后计算数据的上四分位数和下四分位数上四分位数是将数据分成四等份后位于第三份的数值下四分位数是将数据分成四等份后位于第一份的数值计算四分位距根据的大小可以判断数据的离散程度如果某个数据点小于或大于则可以被视为异常值离群值四分位距法相对于标准差等其他离散度量具有一定的优势因为它对异常值的影响较小更能反映数据的真实分布情况在数据分析和异常值检测中四分位距法常被用于识别离群值代码计算四分位距数据序列不能为空方法是一种常用的统计方法用于衡量数据点与数据集均值之间的差异即数据点距离均值的标准差数可以帮助我们判断数据点在数据集中的相对位置从而进行比较和分析缺陷因涉及到均值对异常点相对敏感数学标准差标准差参考方法是一种常用的统计方法用于衡量数据点与数据集均值之间的差异即数据点距离均值的标准差数可以帮助我们判断数据点在数据集中的相对位置从而进行比较和分析缺陷因涉及到均值对异常点相对敏感数学标准差标准差参考的计算公式如下其中表示表示数据点的数值表示数据集的均值表示数据集的标准差通过计算我们可以将数据标准化为标准正态分布即均值为标准差为的分布在标准正态分布中大约的数据点落在个标准差范围内约的数据点落在个标准差范围内约的数据点落在个标准差范围内通常情况下超过或小于的数据点被认为是异常值方法适用于数据符合正态分布的情况可以帮助我们识别和处理数据中的异常值并进行数据分析和统计推断正常范围也可以这么理解某个值处于正常范围某个值平均值的绝对值倍标准差代码计算标准差数据点数量应至少为判断是否异常值如下异常箱线图法箱线图法是一种可视化离群值异常值的有效方法箱线图是一种用于显示数据分布情况的统计图表能够直观地展示数据的中位数上下四分位数最大值最小值以及离群点箱线图通常包含以下几个要素箱体箱体代表数据的四分位数范围即数据的中间箱体上边界表示数据的上四分位数下边界表示数据的下四分位数箱体内部的线表示数据的中位数触须触须延伸自箱体用于显示数据的最大值和最小值触须的长度通常是箱体高度的倍的距离超出该距离的数据点被认为是异常值离群点箱线图中的离群点是指远离箱体的个别数据点它们可能是数据中的异常值离群点通常被标记出来帮助我们识别数据中的异常情况机器学习方法孤立森林算法属于机器学习算法孤立森林算法年由刘飞周志华等提出算法不借助类似距离密度等指标去描述样本与其他样本的差异而是直接去刻画所谓的疏离程度因此该算法简单高效在工业界应用较多一种集成模型线性时间复杂度可以用来处理大规模数据集孤立森林通过构建随机二叉树来快速识别异常点其效率得益于随机化过程和树结构的特性由于它不需要假设数据的分布或异常点的比例因此在处理大规模数据集和高维数据时表现出色此外由于算法的并行性它还可以很好地利用多核处理器进行加速适用情况在数据量比较大的情况下效果更好一般来说异常值在数据集中占的比例较小通常是到能较好地处理这种低比例异常值的情况理解孤立森林的详细参考孤立森林是一种基于树的无监督学习算法用于异常检测它的核心思想是异常点更容易被孤立隔离出来以下是孤立森林算法的详细原理孤立森林通过随机选择一个特征并在特征的随机值上切分数据构建多棵树称为孤立树它利用树的深度来测量数据点的孤立程度深度越浅越容易被孤立越可能是异常点用一个例子来说明孤立森林的思想假设现在有一组一维数据如下图我们要对这组数据进行切分目的是把点和单独切分出来先在最大值和最小值之间随机选择一个值然后按照和可以把数据分成左右两组在这两组数据中分别重复这个步骤直到数据不可再分点跟其他数据比较疏离可能用很少的次数就可以把它切分出来点跟其他数据点聚在一起可能需要更多的次数才能把它切分出来那么从统计意义上来说相对聚集的点需要分割的次数较多比较孤立的点需要的分割次数少孤立森林就是利用分割的次数来度量一个点是聚集的正常还是孤立的异常随机选择特征和随机切割孤立森林通过随机选择一个特征和一个随机切割值来构建二叉树该过程重复进行直到每个样本点都被孤立在叶子节点异常值定位由于异常值更容易被孤立因此异常值通常在树的较浅层被划分出来通过路径长度可以衡量样本点在树中的孤立程度路径长度越短则样本点越可能是异常值异常得分计算根据样本点在多棵树中的平均路径长度来计算异常得分路径长度越短异常得分越高反之则越低对于未曾见过的新数据点将其在孤立森林训练好的中的每棵孤立树中进行路径长度的计算计算路径长度的方法是从根节点开始根据节点的分割特征和分割值确定数据点进入左子树还是右子树直到到达叶子节点记录经过的节点数即为路径长度对新数据点在多棵孤立树中的路径长度取平均值如果平均路径长度明显短于正常数据在孤立森林中的平均路径长度那么就可以认为这个新数据点可能是异常的具体步骤随机选择特征和切分点对于每棵树从数据集中随机选择一个特征并在该特征的范围内随机选择一个切分点递归地对每个分区重复此过程直到达到预定的树深度或节点包含的样本数量小于等于构建孤立树孤立树是通过不断随机选择特征和切分点来构建的二叉树每个节点对应一次数据的分裂分裂点是根据选定特征的随机切分点计算路径长度对于每个数据点计算其在孤立树中从根节点到达叶节点的路径长度路径长度较短的数据点更容易被孤立通常被认为是异常点异常得分计算孤立森林利用多棵孤立树来稳定路径长度的估计异常得分是基于平均路径长度计算的通常归一化到到之间计算公式其中是数据点在孤立森林中的平均路径长度是一个常数用于标准化路径长度常数的计算是用于标准化路径长度的常数定义如下其中是第个调和数欧拉马歇罗尼常数实现代码完整实现代码多维数据容器为含并行版本见算法孤立森林实现代码适用场景常用于网络流量异常检测工业故障检测等领域网络流量异常检测首先对网络流量数据进行特征提取例如数据包大小流量速率协议类型源和目的地址等然后将这些特征数据输入到孤立森林模型中正常的网络流量模式往往具有相似的特征需要较多的分割才能被孤立而异常的流量如攻击非法访问等由于其特征与正常流量差异较大可能在孤立树中较浅的层次就被孤立出来通过分析数据点在孤立森林中的路径长度可以判断其是否为异常流量工业故障检测在工业故障检测方面例如对于一条生产线收集诸如设备温度压力转速能耗等参数作为特征正常运行时这些参数会在一定范围内稳定变化形成一种常见的模式当出现故障时某些参数可能会偏离正常范围将这些参数数据输入孤立森林模型故障状态所对应的特征组合可能更容易被孤立从而被检测为异常实现故障的早期发现和预警其他更高级的算法原理是一种深度学习模型由多个隐藏层组成的神经网络它通过学习数据的复杂非线性关系来进行异常检测优点可以学习数据中的高阶特征和复杂模式适用于处理大规模高维度的数据集缺点需要大量的标记数据进行训练且模型复杂度高训练时间长原理是一种支持向量机模型用于从单一类别的数据中学习正常样本的边界然后识别与正常样本差异较大的异常点优点不需要异常点的标记数据只需要正常样本进行训练适用于非常规数据集的异常检测缺点对参数的选择敏感可能需要调优自编码器原理是一种神经网络模型用于学习数据的压缩表示然后重构输入数据异常点通常在重构误差较大的数据点中被识别为异常优点可以自动学习数据的特征表示适用于无监督学习的异常检测缺点的性能受到数据分布的影响对于高度非线性的数据集可能表现不佳传统机器学习算法本章待补充以下为传统机器学习算法的分类索引后续逐个展开类别代表算法特点监督学习分类逻辑回归决策树随机森林需要带标签数据监督学习回归线性回归岭回归连续值预测参见算法回归分析无监督学习聚类高斯混合模型无标签按相似性分组无监督学习降维高维数据可视化无监督学习异常检测孤立森林见异常检测集成学习随机森林多模型投票提升精度与深度学习模型的边界见深度学习距离度量速查本篇涉及的度量按用途归类方便查找用途包含的度量通用向量距离欧氏马氏曼哈顿切比雪夫余弦闵可夫斯基集合二值特征杰卡德汉明重叠系数分布差异散度散度巴氏序列时序编辑距离回归损失交叉熵强化学习',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-12-01 14:45:02',
+  postMainColor: '',
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#18171d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f7f9fe')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><meta name="generator" content="Hexo 8.1.1"></head><body data-type="anzhiyu"><div id="web_bg"></div><div id="an_music_bg"></div><div id="loading-box" onclick="document.getElementById(&quot;loading-box&quot;).classList.add(&quot;loaded&quot;)"><div class="loading-bg"><img class="loading-img nolazyload" alt="加载头像" src="/img/Avatar.jpeg"/><div class="loading-image-dot"></div></div></div><script>const preloader = {
+  endLoading: () => {
+    document.getElementById('loading-box').classList.add("loaded");
+  },
+  initLoading: () => {
+    document.getElementById('loading-box').classList.remove("loaded")
+  }
+}
+window.addEventListener('load',()=> { preloader.endLoading() })
+setTimeout(function(){preloader.endLoading();},10000)
+
+if (true) {
+  document.addEventListener('pjax:send', () => { preloader.initLoading() })
+  document.addEventListener('pjax:complete', () => { preloader.endLoading() })
+}</script><link rel="stylesheet" href="https://cdn.cbd.int/anzhiyu-theme-static@1.1.10/progress_bar/progress_bar.css"/><script async="async" src="https://cdn.cbd.int/pace-js@1.2.4/pace.min.js" data-pace-options="{ &quot;restartOnRequestAfter&quot;:false,&quot;eventLag&quot;:false}"></script><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><div id="nav-group"><span id="blog_name"><div class="back-home-button"><i class="anzhiyufont anzhiyu-icon-grip-vertical"></i><div class="back-menu-list-groups"><div class="back-menu-list-group"><div class="back-menu-list-title">网页</div><div class="back-menu-list"><a class="back-menu-item" target="_blank" rel="noopener" href="https://hexo.anheyu.com/" title="博客"><img class="back-menu-item-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/favicon.ico" alt="博客"/><span class="back-menu-item-text">博客</span></a></div></div><div class="back-menu-list-group"><div class="back-menu-list-title">项目</div><div class="back-menu-list"><a class="back-menu-item" target="_blank" rel="noopener" href="https://image.anheyu.com/" title="安知鱼图床"><img class="back-menu-item-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://image.anheyu.com/favicon.ico" alt="安知鱼图床"/><span class="back-menu-item-text">安知鱼图床</span></a></div></div></div></div><a id="site-name" href="/" accesskey="h"><div class="title">Zeno Qin的个人博客</div><i class="anzhiyufont anzhiyu-icon-house-chimney"></i></a></span><div class="mask-name-container"><div id="name-container"><a id="page-name" href="javascript:anzhiyu.scrollToDest(0, 500)">PAGE_NAME</a></div></div><div id="menus"></div><div id="nav-right"><div class="nav-button" id="randomPost_button"><a class="site-page" onclick="toRandomPost()" title="随机前往一个文章" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-dice"></i></a></div><div class="nav-button" id="search-button"><a class="site-page social-icon search" href="javascript:void(0);" title="搜索🔍" accesskey="s"><i class="anzhiyufont anzhiyu-icon-magnifying-glass"></i><span> 搜索</span></a></div><input id="center-console" type="checkbox"/><label class="widget" for="center-console" title="中控台" onclick="anzhiyu.switchConsole();"><i class="left"></i><i class="widget center"></i><i class="widget right"></i></label><div id="console"><div class="console-card-group-reward"><ul class="reward-all console-card"><li class="reward-item"><a href="https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-weichat.png" target="_blank"><img class="post-qr-code-img" alt="微信" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-weichat.png"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-alipay.png" target="_blank"><img class="post-qr-code-img" alt="支付宝" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-alipay.png"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div><div class="console-card-group"><div class="console-card-group-left"><div class="console-card" id="card-newest-comments"><div class="card-content"><div class="author-content-item-tips">互动</div><span class="author-content-item-title"> 最新评论</span></div><div class="aside-list"><span>正在加载中...</span></div></div></div><div class="console-card-group-right"><div class="console-card tags"><div class="card-content"><div class="author-content-item-tips">兴趣点</div><span class="author-content-item-title">寻找你感兴趣的领域</span><div class="card-tags"><div class="item-headline"></div><div class="card-tag-cloud"><a href="/tags/AI/" style="font-size: 1.05rem;">AI<sup>5</sup></a><a href="/tags/ASP-NET/" style="font-size: 1.05rem;">ASP.NET<sup>1</sup></a><a href="/tags/Agent/" style="font-size: 1.05rem;">Agent<sup>1</sup></a><a href="/tags/C/" style="font-size: 1.05rem;">C#<sup>4</sup></a><a href="/tags/C/" style="font-size: 1.05rem;">C++<sup>5</sup></a><a href="/tags/Claude-Code/" style="font-size: 1.05rem;">Claude Code<sup>1</sup></a><a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 1.05rem;">C语言<sup>1</sup></a><a href="/tags/ESP32/" style="font-size: 1.05rem;">ESP32<sup>1</sup></a><a href="/tags/FPS/" style="font-size: 1.05rem;">FPS<sup>1</sup></a><a href="/tags/HTML/" style="font-size: 1.05rem;">HTML<sup>1</sup></a><a href="/tags/MFC/" style="font-size: 1.05rem;">MFC<sup>1</sup></a><a href="/tags/PE/" style="font-size: 1.05rem;">PE<sup>1</sup></a><a href="/tags/QT/" style="font-size: 1.05rem;">QT<sup>1</sup></a><a href="/tags/Skills/" style="font-size: 1.05rem;">Skills<sup>1</sup></a><a href="/tags/WPF/" style="font-size: 1.05rem;">WPF<sup>3</sup></a><a href="/tags/ai/" style="font-size: 1.05rem;">ai<sup>3</sup></a><a href="/tags/cmake/" style="font-size: 1.05rem;">cmake<sup>1</sup></a><a href="/tags/doxygen/" style="font-size: 1.05rem;">doxygen<sup>1</sup></a><a href="/tags/git/" style="font-size: 1.05rem;">git<sup>1</sup></a><a href="/tags/json/" style="font-size: 1.05rem;">json<sup>1</sup></a><a href="/tags/nas/" style="font-size: 1.05rem;">nas<sup>1</sup></a><a href="/tags/ppt/" style="font-size: 1.05rem;">ppt<sup>1</sup></a><a href="/tags/python/" style="font-size: 1.05rem;">python<sup>1</sup></a><a href="/tags/slidev/" style="font-size: 1.05rem;">slidev<sup>1</sup></a><a href="/tags/xml/" style="font-size: 1.05rem;">xml<sup>1</sup></a><a href="/tags/yaml/" style="font-size: 1.05rem;">yaml<sup>1</sup></a><a href="/tags/%E4%BB%A3%E7%A0%81%E8%A7%84%E8%8C%83/" style="font-size: 1.05rem;">代码规范<sup>1</sup></a><a href="/tags/%E5%86%85%E6%A0%B8/" style="font-size: 1.05rem;">内核<sup>3</sup></a><a href="/tags/%E5%86%85%E6%A0%B8%E7%9B%B8%E5%85%B3/" style="font-size: 1.05rem;">内核相关<sup>5</sup></a><a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 1.05rem;">前端<sup>1</sup></a><a href="/tags/%E5%90%8E%E7%AB%AF/" style="font-size: 1.05rem;">后端<sup>1</sup></a><a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 1.05rem;">多线程<sup>1</sup></a><a href="/tags/%E5%BC%80%E5%8F%91/" style="font-size: 1.05rem;">开发<sup>4</sup></a><a href="/tags/%E6%8A%80%E6%9C%AF/" style="font-size: 1.05rem;">技术<sup>5</sup></a><a href="/tags/%E7%94%9F%E6%B4%BB/" style="font-size: 1.05rem;">生活<sup>3</sup></a><a href="/tags/%E7%BD%91%E7%BB%9C/" style="font-size: 1.05rem;">网络<sup>3</sup></a><a href="/tags/%E8%AE%BE%E8%AE%A1/" style="font-size: 1.05rem;">设计<sup>1</sup></a><a href="/tags/%E8%B0%83%E8%AF%95/" style="font-size: 1.05rem;">调试<sup>3</sup></a><a href="/tags/%E9%80%86%E5%90%91/" style="font-size: 1.05rem;">逆向<sup>6</sup></a><a href="/tags/%E9%AD%94%E6%B3%95/" style="font-size: 1.05rem;">魔法<sup>1</sup></a></div></div><hr/></div></div><div class="console-card history"><div class="item-headline"><i class="anzhiyufont anzhiyu-icon-box-archiv"></i><span>文章</span></div><div class="card-archives"><div class="item-headline"><i class="anzhiyufont anzhiyu-icon-archive"></i><span>归档</span><a class="card-more-btn" href="/archives/" title="查看更多">
+    <i class="anzhiyufont anzhiyu-icon-angle-right"></i></a></div><ul class="card-archive-list"><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2026/11/"><span class="card-archive-list-date">十一月 2026</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">4</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2026/10/"><span class="card-archive-list-date">十月 2026</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">3</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2026/09/"><span class="card-archive-list-date">九月 2026</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">3</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2025/09/"><span class="card-archive-list-date">九月 2025</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">1</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2025/02/"><span class="card-archive-list-date">二月 2025</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">2</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2024/12/"><span class="card-archive-list-date">十二月 2024</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">2</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2024/11/"><span class="card-archive-list-date">十一月 2024</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">3</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2024/09/"><span class="card-archive-list-date">九月 2024</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">2</span><span>篇</span></div></a></li></ul></div><hr/></div></div></div><div class="button-group"><div class="console-btn-item"><a class="darkmode_switchbutton" title="显示模式切换" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-moon"></i></a></div><div class="console-btn-item" id="consoleHideAside" onclick="anzhiyu.hideAsideBtn()" title="边栏显示控制"><a class="asideSwitch"><i class="anzhiyufont anzhiyu-icon-arrows-left-right"></i></a></div><div class="console-btn-item" id="consoleMusic" onclick="anzhiyu.musicToggle()" title="音乐开关"><a class="music-switch"><i class="anzhiyufont anzhiyu-icon-music"></i></a></div></div><div class="console-mask" onclick="anzhiyu.hideConsole()" href="javascript:void(0);"></div></div><div class="nav-button" id="nav-totop"><a class="totopbtn" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-arrow-up"></i><span id="percent" onclick="anzhiyu.scrollToDest(0,500)">0</span></a></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);" title="切换"><i class="anzhiyufont anzhiyu-icon-bars"></i></a></div></div></div></nav><div id="post-info"><div id="post-firstinfo"><div class="meta-firstline"><a class="post-meta-original">原创</a><span class="post-meta-categories"><span class="post-meta-separator"></span><i class="anzhiyufont anzhiyu-icon-inbox post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url">技术</a></span><span class="article-meta tags"><a class="article-meta__tags" href="/tags/ai/" tabindex="-1" itemprop="url"> <span> <i class="anzhiyufont anzhiyu-icon-hashtag"></i>ai</span></a></span></div></div><h1 class="post-title" itemprop="name headline">机器学习</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="anzhiyufont anzhiyu-icon-calendar-days post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" itemprop="dateCreated datePublished" datetime="2026-10-22T08:43:49.081Z" title="发表于 2026-10-22 16:43:49">2026-10-22</time><span class="post-meta-separator"></span><i class="anzhiyufont anzhiyu-icon-history post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" itemprop="dateCreated datePublished" datetime="2026-12-01T06:45:02.137Z" title="更新于 2026-12-01 14:45:02">2026-12-01</time></span></div><div class="meta-secondline"><span class="post-meta-separator"></span><span class="post-meta-pv-cv" id="" data-flag-title="机器学习"><i class="anzhiyufont anzhiyu-icon-fw-eye post-meta-icon"></i><span class="post-meta-label" title="阅读量">阅读量:</span><span id="busuanzi_value_page_pv"><i class="anzhiyufont anzhiyu-icon-spinner anzhiyu-spin"></i></span></span><span class="post-meta-separator">       </span><span class="post-meta-position" title="作者IP属地为新加坡"><i class="anzhiyufont anzhiyu-icon-location-dot"></i>新加坡</span></div></div></div><section class="main-hero-waves-area waves-area"><svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z"></path></defs><g class="parallax"><use href="#gentle-wave" x="48" y="0"></use><use href="#gentle-wave" x="48" y="3"></use><use href="#gentle-wave" x="48" y="5"></use><use href="#gentle-wave" x="48" y="7"></use></g></svg></section><div id="post-top-cover"><img class="nolazyload" id="post-top-bg" src=""></div></header><main id="blog-container"><div class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container" itemscope itemtype="https://che77a38.github.io/posts/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/"><header><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url">技术</a><a href="/tags/ai/" tabindex="-1" itemprop="url">ai</a><h1 id="CrawlerTitle" itemprop="name headline">机器学习</h1><span itemprop="author" itemscope itemtype="http://schema.org/Person">Zeno Qin</span><time itemprop="dateCreated datePublished" datetime="2026-10-22T08:43:49.081Z" title="发表于 2026-10-22 16:43:49">2026-10-22</time><time itemprop="dateCreated datePublished" datetime="2026-12-01T06:45:02.137Z" title="更新于 2026-12-01 14:45:02">2026-12-01</time></header><p><strong>机器学习</strong>相关知识</p>
+<span id="more"></span>
+
+<p>**机器学习（Machine Learning，ML）**核心思想：<strong>让机器从数据里自动学习规律，而不是人写死全部规则</strong>。<br>$$<br>机器学习三大范式：监督学习、无监督学习、强化学习<br>$$<br>核心区分标准：<strong>模型拿到什么样的学习信号、学习目标是什么</strong></p>
+<blockquote>
+<p>一句话前置：</p>
+<ul>
+<li>监督学习：人类给答案，学映射</li>
+<li>无监督学习：不给答案，找内在结构</li>
+<li>强化学习：不给标准答案，给奖惩，在交互里学决策</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>范式</th>
+<th>学习信号</th>
+<th>数据形式</th>
+<th>核心目标</th>
+<th>典型痛点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>监督学习</td>
+<td>人工标签 Y</td>
+<td>(X,Y) 成对标注样本</td>
+<td>学习 X→Y 映射预测</td>
+<td>标注贵、标签噪声</td>
+</tr>
+<tr>
+<td>无监督学习</td>
+<td>数据内部相似性 &#x2F; 分布</td>
+<td>只有 X，无标签</td>
+<td>挖掘数据隐藏结构</td>
+<td>评估困难、结果难解释</td>
+</tr>
+<tr>
+<td>强化学习</td>
+<td>奖励 Reward</td>
+<td>Agent 与环境交互实时生成轨迹</td>
+<td>学习序列决策策略，最大化长期回报</td>
+<td>奖励稀疏、探索利用权衡</td>
+</tr>
+</tbody></table>
+</blockquote>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">graph LR</span><br><span class="line">    A[机器学习 Machine Learning] --&gt; B[传统机器学习&lt;br&gt;LR、SVM、随机森林、XGBoost、Kmeans]</span><br><span class="line">    A --&gt; C[深度学习 Deep Learning&lt;br&gt;CNN、Transformer、RNN，用多层神经网络]</span><br><span class="line">    A --&gt; D[强化学习 Reinforcement Learning&lt;br&gt;智能体、环境、奖励、试错学习]</span><br><span class="line">    C &amp; D --&gt; E[深度强化学习 DRL&lt;br&gt;DQN、PPO、A2C，神经网络做强化学习]</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>传统机器学习：KNN、SVM、逻辑回归、决策树、随机森林、XGBoost、K-Means、高斯混合模型、马氏距离 &#x2F; 欧式距离这些度量配套算法等</li>
+<li>深度学习：神经网络相关，见 <a href="%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0.md">深度学习</a></li>
+</ul>
+<blockquote>
+<p><strong>传统机器学习</strong>特点：</p>
+<ul>
+<li>特征大多需要<strong>人工设计</strong>（人工特征工程）</li>
+<li>数据量不大的时候效果也不错</li>
+<li>模型相对简单、可解释性更好</li>
+</ul>
+<p><strong>深度学习（Deep Learning，DL）<strong>是机器学习里</strong>基于深度神经网络</strong>的分支。</p>
+<p>特点：</p>
+<ul>
+<li>多层神经网络，可以<strong>自动提取特征</strong>，不用手工设计大量特征</li>
+<li>非常吃大数据、算力</li>
+<li>代表：CNN、Transformer、RNN、GAN 等</li>
+<li>缺点：黑盒、小数据集容易过拟合</li>
+</ul>
+</blockquote>
+<ul>
+<li>机器学习：实现聪明的一大套方法</li>
+<li>深度学习：机器学习里面，模仿人脑神经元的那一套方法</li>
+</ul>
+<p>本篇聚焦<strong>传统机器学习</strong>，深度学习的内容单独成篇：<a href="%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0.md">深度学习</a></p>
+<blockquote>
+<p><strong>目录</strong></p>
+<ul>
+<li><a href="#%E5%9F%BA%E7%A1%80%E6%95%B0%E5%AD%A6%E5%AE%9A%E4%B9%89">基础数学定义</a>——距离度量、散度、损失函数、优化基础</li>
+<li><a href="#%E5%BC%82%E5%B8%B8%E6%A3%80%E6%B5%8B">异常检测</a>——离群点&#x2F;异常点的体系化方法</li>
+<li><a href="#%E4%BC%A0%E7%BB%9F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E7%AE%97%E6%B3%95">传统机器学习算法</a>——待补充</li>
+<li><a href="#%E8%B7%9D%E7%A6%BB%E5%BA%A6%E9%87%8F%E9%80%9F%E6%9F%A5">距离度量速查</a></li>
+</ul>
+</blockquote>
+<h1 id="基础数学定义"><a href="#基础数学定义" class="headerlink" title="基础数学定义"></a>基础数学定义</h1><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">机器学习基础数学定义</span><br><span class="line">├── 线性代数基础</span><br><span class="line">│   ├── 向量、矩阵、范数</span><br><span class="line">│   ├── 向量距离度量（Lp、马氏、余弦等）</span><br><span class="line">├── 统计度量</span><br><span class="line">│   ├── 协方差、相关系数</span><br><span class="line">│   ├── 集合与二值特征度量（杰卡德、汉明、Dice）</span><br><span class="line">├── 信息论 &amp; 分布差异</span><br><span class="line">│   ├── 熵、互信息</span><br><span class="line">│   ├── 概率分布散度/度量（KL、JS、Wasserstein、巴氏）</span><br><span class="line">├── 序列/时序度量</span><br><span class="line">│   ├── 编辑距离、LCSS、DTW</span><br><span class="line">├── 拟合与损失函数</span><br><span class="line">│   ├── MSE、MAE、交叉熵等</span><br><span class="line">└── 优化相关基础（梯度、雅可比、海森等）</span><br></pre></td></tr></table></figure>
+
+<h2 id="线性代数基础"><a href="#线性代数基础" class="headerlink" title="线性代数基础"></a>线性代数基础</h2><h3 id="向量距离度量"><a href="#向量距离度量" class="headerlink" title="向量距离度量"></a>向量距离度量</h3><p><strong>向量距离度量（Metric）</strong>，属于度量学习、向量空间分析里的基础数学定义,属于<strong>相似度 &#x2F; 相异度衡量函数</strong>；经常被作为组件嵌入各类机器学习算法里。</p>
+<ul>
+<li><strong>欧氏距离 Euclidean Distance</strong>：向量空间里两点的直线距离，各维度等权重，对特征量纲敏感，默认维度相互独立。</li>
+<li><strong>马氏距离</strong> Mahalanobis Distance：借助协方差矩阵修正距离，消除特征量纲差异与维度相关性的影响，适合多元分布数据。</li>
+<li><strong>曼哈顿距离 Manhattan Distance</strong>：也叫城市街区距离，各维度差值的绝对值之和，相当于沿着坐标轴走的路径长度。</li>
+<li><strong>切比雪夫距离 Chebyshev Distance</strong>：两点在所有维度差值里的<strong>最大值</strong>，只要有一个维度差距大，距离就大。</li>
+<li><strong>余弦距离 Cosine Distance</strong>：由余弦相似度衍生，衡量两个向量<strong>方向夹角</strong>，不关心向量模长，常用于文本、高维特征相似度。</li>
+<li><strong>杰卡德距离 Jaccard Distance</strong>：基于集合交集、并集计算，(1-\text{Jaccard相似度})，多用于离散集合、二值特征（比如标签集合）。<ul>
+<li><strong>闵可夫斯基距离 Minkowski Distance</strong>：通用公式，曼哈顿、欧氏、切比雪夫都是它取不同 p 值</li>
+</ul>
+</li>
+<li><strong>汉明距离 Hamming Distance</strong>：等长二进制 &#x2F; 离散串之间，对应位置取值不一样的位数，常用于编码、信号校验。</li>
+</ul>
+<h4 id="马氏卡方校验"><a href="#马氏卡方校验" class="headerlink" title="马氏卡方校验"></a>马氏卡方校验</h4><p>氏卡方检验（Mahalanobis Chi‑square），本质就是用「马氏距离」算出来一个卡方值，用来判断一组多维数据，是不是和目标分布（参考样本）是一伙的。</p>
+<blockquote>
+<p>一堆互相有关系的信号打包一起看，整体是不是不对劲</p>
+<p>核心特点</p>
+<ul>
+<li><p>自动考虑信号之间的联动关系</p>
+</li>
+<li><p>不怕量纲不一样</p>
+</li>
+<li><p>不是随便用的</p>
+<p>如果信号本身是乱七八糟非高斯的,就不能用</p>
+</li>
+</ul>
+</blockquote>
+<p><strong>平方马氏距离 + 卡方分布判定</strong>，工业里常直接叫马氏卡方校验；多用于多变量异常检测、残差校验、传感器一致性校验、滤波残差检验（卡尔曼 &#x2F; OPC UA &#x2F; 设备报文校验里很常见）</p>
+<p>前提假设：样本服从<strong>多元正态分布</strong></p>
+<ul>
+<li><p><strong>马氏距离</strong>：不是普通直线距离。它记住两件事：  </p>
+<ol>
+<li><p>每个信号自己波动多大；</p>
+</li>
+<li><p>信号之间是怎么联动的（温度涨压力跟着涨这个关系）。 </p>
+<p>算出一个总分：这套观测组合，离正常模式有多 “别扭”。</p>
+</li>
+</ol>
+</li>
+<li><p><strong>卡方校验</strong>：给刚才这个 “别扭分” 设一条警戒线。如果别扭分超过警戒线 → 判断异常。</p>
+</li>
+</ul>
+<h2 id="统计度量"><a href="#统计度量" class="headerlink" title="统计度量"></a>统计度量</h2><h3 id="协方差、相关系数"><a href="#协方差、相关系数" class="headerlink" title="协方差、相关系数"></a>协方差、相关系数</h3><ul>
+<li><strong>协方差</strong>：衡量两个随机变量的同步变化趋势，正负代表相关方向。</li>
+<li><strong>皮尔逊相关系数</strong>：协方差归一化结果，取值 [-1,1]，表征线性相关强弱；衍生相关距离 (1-\rho)。</li>
+</ul>
+<h3 id="集合与二值特征度量"><a href="#集合与二值特征度量" class="headerlink" title="集合与二值特征度量"></a>集合与二值特征度量</h3><ul>
+<li><strong>杰卡德距离</strong>：(1-\dfrac{|A\cap B|}{|A\cup B|})，衡量集合重合程度，适合标签集合。</li>
+<li><strong>Dice 距离（Sørensen–Dice）</strong>：(1-\dfrac{2|A\cap B|}{|A|+|B|})，图像分割常用，对交集更敏感。</li>
+<li><strong>汉明距离</strong>：等长离散 &#x2F; 二进制串，对应位置取值不同的位数。</li>
+<li><strong>Bray–Curtis 距离</strong>：计数样本差异度量，多用于生态、样本组分对比。</li>
+<li><strong>重叠系数</strong>：交集除以较小集合大小，适配集合体量差距很大的场景。</li>
+</ul>
+<h2 id="信息论-分布差异"><a href="#信息论-分布差异" class="headerlink" title="信息论 &amp; 分布差异"></a>信息论 &amp; 分布差异</h2><h3 id="熵、互信息"><a href="#熵、互信息" class="headerlink" title="熵、互信息"></a>熵、互信息</h3><ul>
+<li><strong>信息熵</strong>：随机变量不确定性的度量，不确定性越高熵越大。</li>
+<li><strong>条件熵</strong>：已知一个变量后，另一个变量剩余的不确定性。</li>
+<li><strong>互信息</strong>：两个随机变量共享信息量，衡量非线性关联。</li>
+</ul>
+<h3 id="概率分布散度-度量"><a href="#概率分布散度-度量" class="headerlink" title="概率分布散度 &#x2F; 度量"></a>概率分布散度 &#x2F; 度量</h3><blockquote>
+<p>注意：散度大多不满足三角不等式，不属于严格数学度量，工程上常当作距离使用</p>
+</blockquote>
+<ul>
+<li><strong>KL 散度（相对熵）</strong>：衡量两个分布信息损失，<strong>不对称</strong>。</li>
+<li><strong>JS 散度</strong>：KL 散度对称平滑版本，解决不对称问题。</li>
+<li><strong>Wasserstein 距离（推土机距离 EMD）</strong>：最优传输距离，衡量分布之间的移动代价，W-GAN 核心。</li>
+<li><strong>巴氏距离</strong>：衡量两个分布重叠度，常用于分类、特征匹配。</li>
+<li><strong>Hellinger 距离</strong>：巴氏同源，取值 [0,1]，对称稳定。</li>
+</ul>
+<h2 id="序列-时序度量"><a href="#序列-时序度量" class="headerlink" title="序列&#x2F;时序度量"></a>序列&#x2F;时序度量</h2><ul>
+<li><strong>编辑距离 Edit Distance</strong>：两个字符串&#x2F;序列之间 transforming 的最少操作数（插入、删除、替换）。</li>
+<li><strong>LCSS（最长公共子序列）</strong>：两个序列最长公共子序列的长度。</li>
+<li><strong>DTW（动态时间归整）</strong>：允许时间轴伸缩的序列对齐距离，比较两条长度、速度不一致的曲线时常用，详见 <a href="%E7%AE%97%E6%B3%95.md">算法#动态时间归整</a>。</li>
+</ul>
+<h2 id="拟合与损失函数"><a href="#拟合与损失函数" class="headerlink" title="拟合与损失函数"></a>拟合与损失函数</h2><ul>
+<li><strong>MSE 均方误差</strong>：平方损失，对离群点惩罚重，回归经典损失。</li>
+<li><strong>MAE 平均绝对误差</strong>：绝对值损失，对异常值鲁棒，梯度恒定。</li>
+<li><strong>Huber Loss</strong>：MSE 与 MAE 的结合，远处用 L1、近处用 L2，兼顾鲁棒性与平滑。</li>
+<li><strong>交叉熵</strong>：分类任务核心损失，和 KL 散度强关联，衡量预测分布与真实标签分布差异。</li>
+</ul>
+<h2 id="优化相关基础"><a href="#优化相关基础" class="headerlink" title="优化相关基础"></a>优化相关基础</h2><ul>
+<li><strong>梯度</strong>：多元函数一阶偏导向量，代表函数上升最快方向。</li>
+<li><strong>雅可比矩阵</strong>：向量值函数的一阶偏导矩阵，描述多维输入到多维输出的局部线性变换。</li>
+<li><strong>海森矩阵</strong>：标量函数二阶偏导矩阵，刻画函数曲率，用于牛顿法、判断极值。</li>
+<li><strong>拉格朗日乘子</strong>：处理带约束优化问题。</li>
+</ul>
+<h1 id="异常检测"><a href="#异常检测" class="headerlink" title="异常检测"></a>异常检测</h1><p>异常就是偏离数据主要分布的点或者群体，导致异常的原因有很多，比如恶意行为，系统故障，蓄意欺诈等，</p>
+<p>因此，异常检测对于决策系统是必须的。</p>
+<h2 id="离群点-异常点介绍"><a href="#离群点-异常点介绍" class="headerlink" title="离群点&#x2F;异常点介绍"></a>离群点&#x2F;异常点介绍</h2><p>异常点分类</p>
+<ul>
+<li><p>单点异常</p>
+<p>个体数据实例相对于其余数据被视为异常(例如交易流水中的大额交易)</p>
+</li>
+<li><p>上下文异常(时间序列)</p>
+<p>一般是在有时间的序列集中才存在,仅在特定上下文中异常,单拿出来看不出异常</p>
+</li>
+<li><p>集体异常(连续性异常)</p>
+<p>相关数据实例的集合相对于整个数据集是异常的,对于单个值则不是</p>
+<p>两种可能性</p>
+<ol>
+<li>按无法预料的顺序发生</li>
+<li>值的组合是无法预料的</li>
+</ol>
+</li>
+</ul>
+<h2 id="难点"><a href="#难点" class="headerlink" title="难点"></a>难点</h2><ul>
+<li>大部分情况下数据是没有标签（label）的，各种成熟的监督学习（supervised learning）没有用武之地。</li>
+<li>区分噪音（noise）和异常点（anomaly）时难度很大，甚至需要发挥一点点想象力和直觉。</li>
+<li>当多种诈骗数据混合在一起，区分不同的诈骗类型更难。根本原因还是因为我们并不了解每一种诈骗定义。</li>
+</ul>
+<h2 id="异常检测算法的分类"><a href="#异常检测算法的分类" class="headerlink" title="异常检测算法的分类"></a>异常检测算法的分类</h2><ul>
+<li><p>时序相关 vs  时序独立</p>
+<p>数据的变化是否依赖于时间维度</p>
+</li>
+<li><p>全局 vs 局部</p>
+<p>每个点的参考对象是全局的点,还是仅参考周围的点</p>
+</li>
+<li><p>标签 vs 异常分数</p>
+<p>算法检测结果的输出形式不同</p>
+<p>异常分数可以对异常程度进行排序</p>
+</li>
+<li><p>基于模型特性</p>
+<p>根据异常点的特性,采用不同的算法直接建模</p>
+</li>
+</ul>
+<p>时序相关下的异常检测:</p>
+<ul>
+<li><p>滑动窗口</p>
+<p>根据不同场景，可以选择 Moving Average 或 Expanding MAD 等组合进行计算</p>
+</li>
+<li><p>马尔科夫链</p>
+<p>可用马尔科夫链来测时间序列发生的概率，从而检测到那些发生概率低的异常序列</p>
+</li>
+<li><p>时间序列聚类</p>
+<p>采用 <a href="#%E5%BA%8F%E5%88%97%E6%97%B6%E5%BA%8F%E5%BA%A6%E9%87%8F">DTW</a> 的方式计算不同时间序列间的距离，减弱时间差的影响，检测出那些高度相似的时序群组</p>
+</li>
+<li><p>时序预测方法</p>
+<p>通过对已有时序的预测，评估预测值与实际值的偏差是否过大，从而判断某个时间点是否存在异常</p>
+</li>
+</ul>
+<h2 id="异常检测的经典思想模型"><a href="#异常检测的经典思想模型" class="headerlink" title="异常检测的经典思想模型"></a>异常检测的经典思想模型</h2><p>这里提到的经典思想模型,很少拿来直接使用,但如今常用的流行算法都是基于这些原始模型的思想衍生出来的</p>
+<h3 id="统计检验方法"><a href="#统计检验方法" class="headerlink" title="统计检验方法"></a>统计检验方法</h3><p>基本假设：正常的数据遵循特定的分布形式，并占了很大比例，异常点的位置较正常点范围存在较大偏移。</p>
+<p>存在的问题往往是: 均值和标准差都对异常值很敏感,在实际计算的时候,异常值也被包含在全部数据集里</p>
+<p>如<a href="#Z-score">Z-score</a></p>
+<h3 id="基于偏差的方法"><a href="#基于偏差的方法" class="headerlink" title="基于偏差的方法"></a>基于偏差的方法</h3><p>给定一个数据集（可以为局部子集或全局点集），若一个点自身的值与整个集合的指标有过大的偏差，则该点为异常点。去除掉这个点后，整个集合的方差会减小。</p>
+<p>基本假设: 数据集最外围的点为异常点</p>
+<p>模型思想：定义一个指标 SF（smooth factor），它表示当某个点从集合移除掉后，方差（ variance ）降低的值。［Arning et al. 1996］</p>
+<h3 id="基于距离的方法"><a href="#基于距离的方法" class="headerlink" title="基于距离的方法"></a>基于距离的方法</h3><p>计算每个点与周围点的距离，来判断该点是否为异常点。</p>
+<p>基本假设：正常点的周围存在多个近邻点，而异常点分布在稀疏区域，距离周围点的距离较远。</p>
+<p>DB 模型：给定半径r和比例 T，假设对 p点进行检测，若与p点距离小于半径r的点数对于全部点数的比例低于 T，则该点为异常点。</p>
+<img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://cdn.jsdelivr.net/gh/che77a38/blogImage2/202407111339169.png" alt="iShot_2024-07-11_13.38.44" style="zoom: 25%;" />
+
+<h3 id="基于密度的方法"><a href="#基于密度的方法" class="headerlink" title="基于密度的方法"></a>基于密度的方法</h3><p>对比目标点的周围密度与其近邻点的周围密度，基于两个密度值计算出相对密度，作为异常分数。</p>
+<p>基本假设：正常点与其近邻点的密度是相近的，而异常点的密度与其近邻点存在较大的差异。</p>
+<p>开发该方法的动机：基于距离的异常检测方法无法处理密度不同的情况。针对右图，若采用 DB model，半径和比例固定，02 会被识别为异常点，而C1 子集中的很多点的距离都比02小，也就会被识别为正常点。若引入密度作为标准，就会有不同的检测结果。</p>
+<p>解决方法：引入相对密度</p>
+<h3 id="深度学习方法–Autoencoder"><a href="#深度学习方法–Autoencoder" class="headerlink" title="深度学习方法–Autoencoder"></a>深度学习方法–Autoencoder</h3><blockquote>
+<p>已迁移至独立成篇：<a href="%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0.md">深度学习#自编码器（Autoencoder）</a></p>
+</blockquote>
+<p>Autoencoder，即自编码器，是一种无监督学习模型，包含两个部分：encoder（编码器）和 decoder（解码器）。</p>
+<p>Encoder 用来发现给定数据的压缩表示，decoder 用来重建原始输入。在训练时，decoder 强迫 autoencoder 选择最有信息量的特征，最终保存在压缩表示中。最终压缩后的表示就在中间的 coder 层中。</p>
+<img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://cdn.jsdelivr.net/gh/che77a38/blogImage2/202407111344146.png" alt="image-20240711134417412" style="zoom: 15%;" />
+
+<h2 id="方法盘点"><a href="#方法盘点" class="headerlink" title="方法盘点"></a>方法盘点</h2><p>有如下方法:</p>
+<ol>
+<li>统计方法</li>
+</ol>
+<ul>
+<li>Z-score（标准分数）：计算数据点距离均值的标准差数，通常z-score超过3或小于-3的点被认为是异常点。</li>
+<li><a href="#%E5%9B%9B%E5%88%86%E4%BD%8D%E8%B7%9D%E6%B3%95">IQR（四分位距）</a>：计算数据的四分位数（Q1和Q3），然后计算IQR &#x3D; Q3 - Q1。通常定义在Q1 - 1.5 * IQR以下或Q3 + 1.5 * IQR以上的点为异常点。</li>
+<li>Grubbs’ Test：用于检测单变量数据集中的单个异常值。该测试假设数据呈正态分布。</li>
+</ul>
+<ol start="2">
+<li>基于距离的方法</li>
+</ol>
+<ul>
+<li>K-均值聚类：在进行K-均值聚类后，距离其最近质心最远的点可以被认为是异常点。</li>
+<li>DBSCAN（基于密度的聚类）：该方法可以找出密度较低区域中的点，认为它们是异常点。</li>
+<li>LOF（局部离群因子）：基于密度的局部异常值检测方法，通过比较点与其邻居的局部密度来判断是否是异常点。</li>
+</ul>
+<ol start="3">
+<li>机器学习方法</li>
+</ol>
+<ul>
+<li><a href="#%E5%AD%A4%E7%AB%8B%E6%A3%AE%E6%9E%97%E7%AE%97%E6%B3%95">孤立森林（Isolation Forest）</a>：基于树的随机森林方法，通过随机分割数据来检测异常点。</li>
+<li>One-Class SVM：一种支持向量机方法，适用于异常检测。</li>
+<li>自编码器（Autoencoder）：一种神经网络方法，通过重构误差来检测异常点。</li>
+</ul>
+<ol start="4">
+<li>基于概率的方法</li>
+</ol>
+<ul>
+<li>高斯混合模型（GMM）：通过拟合数据的多峰分布来识别异常点。</li>
+<li>贝叶斯方法：通过计算数据点的概率分布来检测异常点。</li>
+</ul>
+<ol start="5">
+<li>可视化方法</li>
+</ol>
+<ul>
+<li>箱线图（Box Plot）：通过箱线图可以直观地看到异常点。</li>
+<li>散点图（Scatter Plot）：特别适合二维数据，通过观察数据点的分布情况来发现异常点。</li>
+</ul>
+<p>结合滑动窗口动态检测异常点</p>
+<img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://cdn.jsdelivr.net/gh/che77a38/blogImage2/202407111353991.png" alt="image-20240711135317730" style="zoom: 20%;" />
+
+<img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://cdn.jsdelivr.net/gh/che77a38/blogImage2/202407111354458.png" alt="image-20240711135416962" style="zoom:20%;" />
+
+<p>下面罗列几种方法</p>
+<h2 id="传统统计方法"><a href="#传统统计方法" class="headerlink" title="传统统计方法"></a>传统统计方法</h2><h3 id="四分位距法"><a href="#四分位距法" class="headerlink" title="四分位距法"></a>四分位距法</h3><p>先要获取到完整的数据序列,才能处理</p>
+<p>四分位距法（Interquartile Range, IQR）是一种统计方法，用于衡量数据的离散程度。它通过计算数据的上四分位数（Q3）和下四分位数（Q1）之间的差值来描述数据的分散程度。</p>
+<p>具体步骤如下：</p>
+<ol>
+<li>首先，将数据按大小顺序排列。</li>
+<li>然后计算数据的上四分位数（Q3）和下四分位数（Q1）。<ul>
+<li>上四分位数（Q3）是将数据分成四等份后，位于第三份的数值。</li>
+<li>下四分位数（Q1）是将数据分成四等份后，位于第一份的数值。</li>
+</ul>
+</li>
+<li>计算四分位距（IQR）：IQR &#x3D; Q3 - Q1。</li>
+<li>根据IQR的大小，可以判断数据的离散程度：<ul>
+<li>如果某个数据点小于Q1 - 1.5 * IQR或大于Q3 + 1.5 * IQR，则可以被视为异常值（离群值）。</li>
+</ul>
+</li>
+</ol>
+<p>四分位距法相对于标准差等其他离散度量具有一定的优势，因为它对异常值的影响较小，更能反映数据的真实分布情况。在数据分析和异常值检测中，四分位距法常被用于识别离群值。</p>
+<p>代码:</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">private</span> <span class="keyword">static</span> <span class="built_in">double</span> <span class="title">GetPercentile</span>(<span class="params">List&lt;<span class="built_in">double</span>&gt; sortedData, <span class="built_in">double</span> percentile</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">int</span> N = sortedData.Count;</span><br><span class="line">    <span class="built_in">double</span> n = (N - <span class="number">1</span>) * percentile / <span class="number">100.0</span> + <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">if</span> (n == <span class="number">1</span>d) <span class="keyword">return</span> sortedData[<span class="number">0</span>];</span><br><span class="line">    <span class="keyword">if</span> (n == N) <span class="keyword">return</span> sortedData[N - <span class="number">1</span>];</span><br><span class="line">    <span class="built_in">int</span> k = (<span class="built_in">int</span>)n;</span><br><span class="line">    <span class="built_in">double</span> d = n - k;</span><br><span class="line">    <span class="keyword">return</span> sortedData[k - <span class="number">1</span>] + d * (sortedData[k] - sortedData[k - <span class="number">1</span>]);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment"><span class="doctag">///</span> <span class="doctag">&lt;summary&gt;</span></span></span><br><span class="line"><span class="comment"><span class="doctag">///</span> 计算四分位距</span></span><br><span class="line"><span class="comment"><span class="doctag">///</span> <span class="doctag">&lt;/summary&gt;</span></span></span><br><span class="line"><span class="comment"><span class="doctag">///</span> <span class="doctag">&lt;param name=&quot;data&quot;&gt;</span><span class="doctag">&lt;/param&gt;</span></span></span><br><span class="line"><span class="comment"><span class="doctag">///</span> <span class="doctag">&lt;returns&gt;</span><span class="doctag">&lt;/returns&gt;</span></span></span><br><span class="line"><span class="comment"><span class="doctag">///</span> <span class="doctag">&lt;exception cref=&quot;ArgumentException&quot;&gt;</span><span class="doctag">&lt;/exception&gt;</span></span></span><br><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">static</span> (<span class="params"><span class="built_in">double</span>, <span class="built_in">double</span>, <span class="built_in">double</span></span>) <span class="title">CalculateInterquartileRange</span>(<span class="params">List&lt;<span class="built_in">double</span>&gt; data</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">if</span> (data == <span class="literal">null</span> || data.Count == <span class="number">0</span>)</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> ArgumentException(<span class="string">&quot;数据序列不能为空&quot;</span>);</span><br><span class="line">    List&lt;<span class="built_in">double</span>&gt; sortedData = <span class="keyword">new</span> List&lt;<span class="built_in">double</span>&gt;(data);</span><br><span class="line">    sortedData.Sort();</span><br><span class="line">    <span class="built_in">double</span> Q1 = GetPercentile(sortedData, <span class="number">25</span>);</span><br><span class="line">    <span class="built_in">double</span> Q3 = GetPercentile(sortedData, <span class="number">75</span>);</span><br><span class="line">    <span class="keyword">return</span> (Q1, Q3, Q3 - Q1);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="Z-score"><a href="#Z-score" class="headerlink" title="Z-score"></a>Z-score</h3><p>Z-score方法是一种常用的统计方法，用于衡量数据点与数据集均值之间的差异，即数据点距离均值的标准差数。Z-score可以帮助我们判断数据点在数据集中的相对位置，从而进行比较和分析。</p>
+<p>缺陷:因涉及到均值,对异常点相对敏感</p>
+<p>[[数学#标准差|标准差参考]]</p>
+<h3 id="Z-score-1"><a href="#Z-score-1" class="headerlink" title="Z-score"></a>Z-score</h3><p>Z-score方法是一种常用的统计方法，用于衡量数据点与数据集均值之间的差异，即数据点距离均值的标准差数。Z-score可以帮助我们判断数据点在数据集中的相对位置，从而进行比较和分析。</p>
+<p>缺陷:因涉及到均值,对异常点相对敏感</p>
+<p>[[数学#标准差|标准差参考]]</p>
+<p>Z-score的计算公式如下：<br>$$<br>Z &#x3D; \frac{x - \mu}{\sigma}<br>$$<br>其中，Z表示Z-score，x表示数据点的数值，μ表示数据集的均值，σ表示数据集的标准差。</p>
+<p>通过计算Z-score，我们可以将数据标准化为标准正态分布，即均值为0，标准差为1的分布。在标准正态分布中，大约68%的数据点落在±1个标准差范围内，约95%的数据点落在±2个标准差范围内，约99.7%的数据点落在±3个标准差范围内。</p>
+<p>通常情况下，Z-score超过3或小于-3的数据点被认为是异常值。Z-score方法适用于数据符合正态分布的情况，可以帮助我们识别和处理数据中的异常值，并进行数据分析和统计推断。<br>$$<br>正常范围:-3&lt;&#x3D;Z&lt;&#x3D;3<br>$$<br>也可以这么理解<br>$$<br>某个值处于正常范围:(某个值-平均值)的绝对值&lt;&#x3D;3倍标准差<br>$$</p>
+<p>代码:</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"><span class="doctag">///</span> <span class="doctag">&lt;summary&gt;</span></span></span><br><span class="line"><span class="comment"><span class="doctag">///</span> 计算标准差</span></span><br><span class="line"><span class="comment"><span class="doctag">///</span> <span class="doctag">&lt;/summary&gt;</span></span></span><br><span class="line"><span class="comment"><span class="doctag">///</span> <span class="doctag">&lt;param name=&quot;data&quot;&gt;</span><span class="doctag">&lt;/param&gt;</span></span></span><br><span class="line"><span class="comment"><span class="doctag">///</span> <span class="doctag">&lt;returns&gt;</span><span class="doctag">&lt;/returns&gt;</span></span></span><br><span class="line"><span class="comment"><span class="doctag">///</span> <span class="doctag">&lt;exception cref=&quot;ArgumentException&quot;&gt;</span><span class="doctag">&lt;/exception&gt;</span></span></span><br><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="built_in">double</span> <span class="title">CalculateStandardDeviation</span>(<span class="params">List&lt;<span class="built_in">double</span>&gt; datas</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">if</span> (datas.Count &lt; <span class="number">2</span>)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">throw</span> <span class="keyword">new</span> ArgumentException(<span class="string">&quot;数据点数量应至少为2&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="built_in">double</span> mean = datas.Average();</span><br><span class="line">    <span class="built_in">double</span> sumOfSquares = datas.Sum(x =&gt; Math.Pow(x - mean, <span class="number">2</span>));</span><br><span class="line">    <span class="built_in">double</span> variance = sumOfSquares / (datas.Count - <span class="number">1</span>);</span><br><span class="line"></span><br><span class="line">    <span class="built_in">double</span> standardDeviation = Math.Sqrt(variance);</span><br><span class="line">    <span class="keyword">return</span> standardDeviation;</span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">//判断是否异常值如下:</span></span><br><span class="line"><span class="keyword">var</span> avg = data.Average();</span><br><span class="line"><span class="keyword">var</span> standardDeviation = CalculateStandardDeviation(data);</span><br><span class="line"><span class="keyword">if</span> (Math.Abs(data[j] - avg) &gt; <span class="number">3</span> * standardDeviation)</span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">//异常</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="箱线图法"><a href="#箱线图法" class="headerlink" title="箱线图法"></a>箱线图法</h3><p>箱线图法是一种可视化离群值&#x2F;异常值的有效方法</p>
+<p>箱线图（Box Plot）是一种用于显示数据分布情况的统计图表，能够直观地展示数据的中位数、上下四分位数、最大值、最小值以及离群点。箱线图通常包含以下几个要素：</p>
+<ol>
+<li><p><strong>箱体（Box）</strong>：箱体代表数据的四分位数范围，即数据的中间50%。箱体上边界表示数据的上四分位数（Q3），下边界表示数据的下四分位数（Q1），箱体内部的线表示数据的中位数。</p>
+</li>
+<li><p><strong>触须（Whiskers）</strong>：触须延伸自箱体，用于显示数据的最大值和最小值。触须的长度通常是箱体高度的1.5倍的距离，超出该距离的数据点被认为是异常值。</p>
+</li>
+<li><p><strong>离群点（Outliers）</strong>：箱线图中的离群点是指远离箱体的个别数据点，它们可能是数据中的异常值。离群点通常被标记出来，帮助我们识别数据中的异常情况。</p>
+</li>
+</ol>
+<h2 id="机器学习方法"><a href="#机器学习方法" class="headerlink" title="机器学习方法"></a>机器学习方法</h2><h3 id="孤立森林算法"><a href="#孤立森林算法" class="headerlink" title="孤立森林算法"></a>孤立森林算法</h3><p>属于机器学习算法</p>
+<p>孤立森林(isolation Forest)算法，2008年由刘飞、周志华等提出，算法不借助类似距离、密度等指标去描述样本与其他样本的差异，而是直接去刻画所谓的<strong>疏离程度(isolation)</strong>，因此该算法简单、高效，在工业界应用较多。</p>
+<p>一种集成模型,线性时间复杂度,可以用来处理大规模数据集</p>
+<p>孤立森林通过构建随机二叉树来快速识别异常点，其效率得益于随机化过程和树结构的特性。由于它不需要假设数据的分布或异常点的比例，因此在处理大规模数据集和高维数据时表现出色。此外，<strong>由于算法的并行性，它还可以很好地利用多核处理器进行加速</strong>。</p>
+<blockquote>
+<p>适用情况</p>
+<ul>
+<li>Isolation Forest在<strong>数据量比较大的情况下效果更好</strong></li>
+<li>一般来说，异常值在数据集中占的比例较小，通常是1%到5%。Isolation Forest能较好地处理这种低比例异常值的情况。</li>
+</ul>
+</blockquote>
+<h4 id="理解"><a href="#理解" class="headerlink" title="理解"></a>理解</h4><p><a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/492469453">孤立森林的详细参考</a></p>
+<p>孤立森林（Isolation Forest）是一种基于树的无监督学习算法，用于异常检测。它的<strong>核心思想是异常点更容易被孤立（隔离）出来</strong>。以下是孤立森林算法的详细原理：</p>
+<p><strong>孤立森林通过随机选择一个特征并在特征的随机值上切分数据，构建多棵树（称为孤立树）。它利用树的深度来测量数据点的孤立程度：深度越浅，越容易被孤立，越可能是异常点。</strong></p>
+<p>用一个例子来说明孤立森林的思想：假设现在有一组一维数据（如下图），我们要对这组数据进行切分，<strong>目的是把点A和 B单独切分出来</strong>，先在最大，值和最小值之间随机选择一个值 X，然后按照 &lt;X 和 &gt;&#x3D;X 可以把数据分成左右两组，在这两组数据中分别重复这个步骤，直到数据不可再分。</p>
+<p>点B跟其他数据比较疏离，可能用<strong>很少的次数</strong>就可以把它切分出来，点 A 跟其他数据点聚在一起，可能需要更多的次数才能把它切分出来。</p>
+<p>那么<strong>从统计意义</strong>上来说，相对聚集的点需要分割的次数较多，比较孤立的点需要的分割次数少，孤立森林就是利用分割的次数来度量一个点是聚集的（正常）还是孤立的（异常）。</p>
+<img src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://cdn.jsdelivr.net/gh/che77a38/blogImage2/202407111113157.png" alt="图片" style="zoom: 50%;" />
+
+<ol>
+<li><strong>随机选择特征和随机切割</strong>：孤立森林通过随机选择一个特征和一个随机切割值来构建二叉树。该过程重复进行，直到每个样本点都被孤立在叶子节点。</li>
+<li><strong>异常值定位</strong>：由于异常值更容易被孤立，因此异常值通常在树的较浅层被划分出来。通过路径长度可以衡量样本点在树中的孤立程度，路径长度越短，则样本点越可能是异常值。</li>
+<li><strong>异常得分计算</strong>：根据样本点在多棵树中的平均路径长度来计算异常得分。路径长度越短，异常得分越高，反之则越低。</li>
+</ol>
+<blockquote>
+<p>对于未曾见过的新数据点，将其在孤立森林(训练好的)中的每棵孤立树中进行路径长度的计算。</p>
+<p>计算路径长度的方法是：从根节点开始，根据节点的分割特征和分割值，确定数据点进入左子树还是右子树，直到到达叶子节点，记录经过的节点数，即为路径长度。</p>
+<p>对新数据点在多棵孤立树中的路径长度取平均值。</p>
+<p>如果平均路径长度明显短于正常数据在孤立森林中的平均路径长度，那么就可以认为这个新数据点可能是异常的</p>
+</blockquote>
+<h4 id="具体步骤"><a href="#具体步骤" class="headerlink" title="具体步骤"></a>具体步骤</h4><p><strong>随机选择特征和切分点</strong>：</p>
+<ul>
+<li>对于每棵树，从数据集中随机选择一个特征，并在该特征的范围内随机选择一个切分点。</li>
+<li>递归地对每个分区重复此过程，直到达到预定的树深度或节点包含的样本数量小于等于1。</li>
+</ul>
+<p><strong>构建孤立树</strong>：</p>
+<ul>
+<li>孤立树是通过不断随机选择特征和切分点来构建的二叉树。</li>
+<li>每个节点对应一次数据的分裂，分裂点是根据选定特征的随机切分点。</li>
+</ul>
+<p><strong>计算路径长度</strong>：</p>
+<ul>
+<li>对于每个数据点，计算其在孤立树中从根节点到达叶节点的路径长度。</li>
+<li>路径长度较短的数据点更容易被孤立，通常被认为是异常点。</li>
+</ul>
+<p><strong>异常得分计算</strong>：</p>
+<ul>
+<li><p>孤立森林利用多棵孤立树来稳定路径长度的估计。</p>
+</li>
+<li><p>异常得分是基于平均路径长度计算的，通常归一化到0到1之间。</p>
+</li>
+<li><p>计算公式：<br>$$<br>s(x,n)&#x3D;2^{-\frac{E(h(x))}{c(n)}}<br>$$<br>其中，𝐸(ℎ(𝑥))是数据点𝑥<em>x</em>在孤立森林中的平均路径长度，𝑐(𝑛)是一个常数，用于标准化路径长度。</p>
+</li>
+</ul>
+<h4 id="常数-𝑐-𝑛-的计算"><a href="#常数-𝑐-𝑛-的计算" class="headerlink" title="常数 𝑐(𝑛)的计算"></a>常数 𝑐(𝑛)的计算</h4><p>𝑐(𝑛)是用于标准化路径长度的常数，定义如下：<br>$$<br>c(n)&#x3D;2H(n-1)-\frac{2(n-1)}n<br>$$<br>其中，𝐻(𝑖) 是第𝑖个调和数<br>$$<br>H(i)&#x3D;\ln(i)+0.5772156649\text{(欧拉-马歇罗尼常数)}<br>$$</p>
+<h4 id="实现代码"><a href="#实现代码" class="headerlink" title="实现代码"></a>实现代码</h4><blockquote>
+<p>完整 C# 实现代码（多维数据，容器为 <code>List&lt;List&lt;double&gt;&gt;</code>，含并行版本）见 <a href="%E7%AE%97%E6%B3%95.md">算法#孤立森林实现代码</a>。</p>
+</blockquote>
+<h4 id="适用场景"><a href="#适用场景" class="headerlink" title="适用场景"></a>适用场景</h4><p>常用于网络流量异常检测、工业故障检测等领域</p>
+<ul>
+<li><p>网络流量异常检测</p>
+<p>首先，对网络流量数据进行特征提取，例如数据包大小、流量速率、协议类型、源和目的 IP 地址等。然后将这些特征数据输入到孤立森林模型中。正常的网络流量模式往往具有相似的特征，需要较多的分割才能被孤立；而异常的流量，如 DDoS 攻击、非法访问等，由于其特征与正常流量差异较大，可能在孤立树中较浅的层次就被孤立出来。通过分析数据点在孤立森林中的路径长度，可以判断其是否为异常流量。</p>
+</li>
+<li><p>工业故障检测</p>
+<p>在工业故障检测方面，例如对于一条生产线，收集诸如设备温度、压力、转速、能耗等参数作为特征。正常运行时，这些参数会在一定范围内稳定变化，形成一种常见的模式。当出现故障时，某些参数可能会偏离正常范围。将这些参数数据输入孤立森林模型，故障状态所对应的特征组合可能更容易被孤立，从而被检测为异常，实现故障的早期发现和预警。</p>
+</li>
+</ul>
+<h3 id="其他更高级的算法"><a href="#其他更高级的算法" class="headerlink" title="其他更高级的算法"></a>其他更高级的算法</h3><p><strong>DNN（Deep Neural Network）</strong>：</p>
+<ul>
+<li><strong>原理</strong>：DNN是一种深度学习模型，由多个隐藏层组成的神经网络。它通过学习数据的复杂非线性关系来进行异常检测。</li>
+<li><strong>优点</strong>：DNN可以学习数据中的高阶特征和复杂模式，适用于处理大规模、高维度的数据集。</li>
+<li><strong>缺点</strong>：DNN需要大量的标记数据进行训练，且模型复杂度高，训练时间长。</li>
+</ul>
+<p><strong>OneClass-SVM（One-Class Support Vector Machine）</strong>：</p>
+<ul>
+<li><strong>原理</strong>：OneClass-SVM是一种支持向量机模型，用于从单一类别的数据中学习正常样本的边界，然后识别与正常样本差异较大的异常点。</li>
+<li><strong>优点</strong>：OneClass-SVM不需要异常点的标记数据，只需要正常样本进行训练，适用于非常规数据集的异常检测。</li>
+<li><strong>缺点</strong>：OneClass-SVM对参数的选择敏感，可能需要调优。</li>
+</ul>
+<p><strong>AutoEncoder（自编码器）</strong>：</p>
+<ul>
+<li><strong>原理</strong>：AutoEncoder是一种神经网络模型，用于学习数据的压缩表示，然后重构输入数据。异常点通常在重构误差较大的数据点中被识别为异常。</li>
+<li><strong>优点</strong>：AutoEncoder可以自动学习数据的特征表示，适用于无监督学习的异常检测。</li>
+<li><strong>缺点</strong>：AutoEncoder的性能受到数据分布的影响，对于高度非线性的数据集可能表现不佳。</li>
+</ul>
+<h1 id="传统机器学习算法"><a href="#传统机器学习算法" class="headerlink" title="传统机器学习算法"></a>传统机器学习算法</h1><blockquote>
+<p>本章待补充。以下为传统机器学习算法的分类索引，后续逐个展开。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>代表算法</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>监督学习-分类</td>
+<td>KNN、逻辑回归、SVM、决策树、随机森林、XGBoost</td>
+<td>需要带标签数据</td>
+</tr>
+<tr>
+<td>监督学习-回归</td>
+<td>线性回归、岭回归、Lasso</td>
+<td>连续值预测，参见 <a href="%E7%AE%97%E6%B3%95.md">算法#回归分析</a></td>
+</tr>
+<tr>
+<td>无监督学习-聚类</td>
+<td>K-Means、高斯混合模型 GMM、DBSCAN</td>
+<td>无标签，按相似性分组</td>
+</tr>
+<tr>
+<td>无监督学习-降维</td>
+<td>PCA、t-SNE、UMAP</td>
+<td>高维数据可视化</td>
+</tr>
+<tr>
+<td>无监督学习-异常检测</td>
+<td>孤立森林、One-Class SVM、LOF</td>
+<td>见 <a href="#%E5%BC%82%E5%B8%B8%E6%A3%80%E6%B5%8B">异常检测</a></td>
+</tr>
+<tr>
+<td>集成学习</td>
+<td>Bagging、Boosting、随机森林</td>
+<td>多模型投票提升精度</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>与深度学习模型的边界见 <a href="%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0.md">深度学习</a>。</p>
+</blockquote>
+<h1 id="距离度量速查"><a href="#距离度量速查" class="headerlink" title="距离度量速查"></a>距离度量速查</h1><p>本篇涉及的度量按用途归类，方便查找：</p>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>包含的度量</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>通用向量距离</td>
+<td>欧氏、马氏、曼哈顿、切比雪夫、余弦、闵可夫斯基</td>
+</tr>
+<tr>
+<td>集合&#x2F;二值特征</td>
+<td>杰卡德、Dice、汉明、Bray–Curtis、重叠系数</td>
+</tr>
+<tr>
+<td>分布差异</td>
+<td>KL 散度、JS 散度、Wasserstein、巴氏、Hellinger</td>
+</tr>
+<tr>
+<td>序列&#x2F;时序</td>
+<td>编辑距离、LCSS、DTW</td>
+</tr>
+<tr>
+<td>回归损失</td>
+<td>MSE、MAE、Huber、交叉熵</td>
+</tr>
+</tbody></table>
+<h1 id="强化学习"><a href="#强化学习" class="headerlink" title="强化学习"></a>强化学习</h1></article><div class="post-copyright"><div class="copyright-cc-box"><i class="anzhiyufont anzhiyu-icon-copyright"></i></div><div class="post-copyright__author_box"><a class="post-copyright__author_img" href="/" title="头像"><img class="post-copyright__author_img_back" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/Avatar.jpeg" title="头像" alt="头像"><img class="post-copyright__author_img_front" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/Avatar.jpeg" title="头像" alt="头像"></a><div class="post-copyright__author_name">Zeno Qin</div><div class="post-copyright__author_desc">Zeno Qin's blog</div></div><div class="post-copyright__post__info"><a class="post-copyright__original" title="该文章为原创文章，注意版权协议" href="https://che77a38.github.io/posts/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/">原创</a><a class="post-copyright-title"><span onclick="rm.copyPageUrl('https://che77a38.github.io/posts/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/')">机器学习</span></a></div><div class="post-tools" id="post-tools"><div class="post-tools-left"><div class="rewardLeftButton"></div><div class="shareRight"><div class="share-link mobile"><div class="share-qrcode"><div class="share-button" title="使用手机访问这篇文章"><i class="anzhiyufont anzhiyu-icon-qrcode"></i></div><div class="share-main"><div class="share-main-all"><div id="qrcode" title="https://che77a38.github.io/posts/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/"></div><div class="reward-dec">使用手机访问这篇文章</div></div></div></div></div><div class="share-link weibo"><a class="share-button" target="_blank" href="https://service.weibo.com/share/share.php?title=机器学习&amp;url=https://che77a38.github.io/posts/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/&amp;pic=" rel="external nofollow noreferrer noopener"><i class="anzhiyufont anzhiyu-icon-weibo"></i></a></div><script>function copyCurrentPageUrl() {
+  var currentPageUrl = window.location.href;
+  var input = document.createElement("input");
+  input.setAttribute("value", currentPageUrl);
+  document.body.appendChild(input);
+  input.select();
+  input.setSelectionRange(0, 99999);
+  document.execCommand("copy");
+  document.body.removeChild(input);
+}</script><div class="share-link copyurl"><div class="share-button" id="post-share-url" title="复制链接" onclick="copyCurrentPageUrl()"><i class="anzhiyufont anzhiyu-icon-link"></i></div></div></div></div></div><div class="post-copyright__notice"><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://che77a38.github.io" target="_blank">Zeno Qin的个人博客</a>！</span></div></div><div class="post-tools-right"><div class="tag_share"><div class="post-meta__box"><div class="post-meta__box__tag-list"><a class="post-meta__box__tags" href="/tags/ai/"><span class="tags-punctuation"> <i class="anzhiyufont anzhiyu-icon-tag"></i></span>ai<span class="tagsPageCount">3</span></a></div></div></div><div class="post_share"><div class="social-share" data-image="/img/Avatar.jpeg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.cbd.int/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"/><script src="https://cdn.cbd.int/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer="defer"></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/posts/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/"><img class="prev-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">深度学习</div></div></a></div><div class="next-post pull-right"><a href="/posts/Agent%E5%BC%80%E5%8F%91/"><img class="next-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">Agent开发</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="anzhiyufont anzhiyu-icon-thumbs-up fa-fw" style="font-size: 1.5rem; margin-right: 4px"></i><span>喜欢这篇文章的人也看了</span></div><div class="relatedPosts-list"><div><a href="/posts/colab/" title="colab"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/" alt="cover"><div class="content is-center"><div class="date"><i class="anzhiyufont anzhiyu-icon-calendar-days fa-fw"></i> 2024-06-02</div><div class="title">colab</div></div></a></div><div><a href="/posts/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/" title="深度学习"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/" alt="cover"><div class="content is-center"><div class="date"><i class="anzhiyufont anzhiyu-icon-calendar-days fa-fw"></i> 2026-10-22</div><div class="title">深度学习</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="card-content"><div class="author-info-avatar"><img class="avatar-img" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/Avatar.jpeg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__description">欢迎来到Zeno Qin的个人博客</div><div class="author-info__bottom-group"><a class="author-info__bottom-group-left" href="/"><h1 class="author-info__name">Zeno Qin</h1><div class="author-info__desc">Zeno Qin's blog</div></a><div class="card-info-social-icons is-center"><a class="social-icon faa-parent animated-hover" href="https://github.com/che77a38" target="_blank" title="Github"><i class="anzhiyufont anzhiyu-icon-github"></i></a></div></div></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="anzhiyufont anzhiyu-icon-bars"></i><span>文章目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9F%BA%E7%A1%80%E6%95%B0%E5%AD%A6%E5%AE%9A%E4%B9%89"><span class="toc-number">1.</span> <span class="toc-text">基础数学定义</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%E5%9F%BA%E7%A1%80"><span class="toc-number">1.1.</span> <span class="toc-text">线性代数基础</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%90%91%E9%87%8F%E8%B7%9D%E7%A6%BB%E5%BA%A6%E9%87%8F"><span class="toc-number">1.1.1.</span> <span class="toc-text">向量距离度量</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%A9%AC%E6%B0%8F%E5%8D%A1%E6%96%B9%E6%A0%A1%E9%AA%8C"><span class="toc-number">1.1.1.1.</span> <span class="toc-text">马氏卡方校验</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E5%BA%A6%E9%87%8F"><span class="toc-number">1.2.</span> <span class="toc-text">统计度量</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8D%8F%E6%96%B9%E5%B7%AE%E3%80%81%E7%9B%B8%E5%85%B3%E7%B3%BB%E6%95%B0"><span class="toc-number">1.2.1.</span> <span class="toc-text">协方差、相关系数</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%9B%86%E5%90%88%E4%B8%8E%E4%BA%8C%E5%80%BC%E7%89%B9%E5%BE%81%E5%BA%A6%E9%87%8F"><span class="toc-number">1.2.2.</span> <span class="toc-text">集合与二值特征度量</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BF%A1%E6%81%AF%E8%AE%BA-%E5%88%86%E5%B8%83%E5%B7%AE%E5%BC%82"><span class="toc-number">1.3.</span> <span class="toc-text">信息论 &amp; 分布差异</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%86%B5%E3%80%81%E4%BA%92%E4%BF%A1%E6%81%AF"><span class="toc-number">1.3.1.</span> <span class="toc-text">熵、互信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%A6%82%E7%8E%87%E5%88%86%E5%B8%83%E6%95%A3%E5%BA%A6-%E5%BA%A6%E9%87%8F"><span class="toc-number">1.3.2.</span> <span class="toc-text">概率分布散度 &#x2F; 度量</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%8F%E5%88%97-%E6%97%B6%E5%BA%8F%E5%BA%A6%E9%87%8F"><span class="toc-number">1.4.</span> <span class="toc-text">序列&#x2F;时序度量</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8B%9F%E5%90%88%E4%B8%8E%E6%8D%9F%E5%A4%B1%E5%87%BD%E6%95%B0"><span class="toc-number">1.5.</span> <span class="toc-text">拟合与损失函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%98%E5%8C%96%E7%9B%B8%E5%85%B3%E5%9F%BA%E7%A1%80"><span class="toc-number">1.6.</span> <span class="toc-text">优化相关基础</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BC%82%E5%B8%B8%E6%A3%80%E6%B5%8B"><span class="toc-number">2.</span> <span class="toc-text">异常检测</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%A6%BB%E7%BE%A4%E7%82%B9-%E5%BC%82%E5%B8%B8%E7%82%B9%E4%BB%8B%E7%BB%8D"><span class="toc-number">2.1.</span> <span class="toc-text">离群点&#x2F;异常点介绍</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%9A%BE%E7%82%B9"><span class="toc-number">2.2.</span> <span class="toc-text">难点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%82%E5%B8%B8%E6%A3%80%E6%B5%8B%E7%AE%97%E6%B3%95%E7%9A%84%E5%88%86%E7%B1%BB"><span class="toc-number">2.3.</span> <span class="toc-text">异常检测算法的分类</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%82%E5%B8%B8%E6%A3%80%E6%B5%8B%E7%9A%84%E7%BB%8F%E5%85%B8%E6%80%9D%E6%83%B3%E6%A8%A1%E5%9E%8B"><span class="toc-number">2.4.</span> <span class="toc-text">异常检测的经典思想模型</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%BB%9F%E8%AE%A1%E6%A3%80%E9%AA%8C%E6%96%B9%E6%B3%95"><span class="toc-number">2.4.1.</span> <span class="toc-text">统计检验方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E5%81%8F%E5%B7%AE%E7%9A%84%E6%96%B9%E6%B3%95"><span class="toc-number">2.4.2.</span> <span class="toc-text">基于偏差的方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E8%B7%9D%E7%A6%BB%E7%9A%84%E6%96%B9%E6%B3%95"><span class="toc-number">2.4.3.</span> <span class="toc-text">基于距离的方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9F%BA%E4%BA%8E%E5%AF%86%E5%BA%A6%E7%9A%84%E6%96%B9%E6%B3%95"><span class="toc-number">2.4.4.</span> <span class="toc-text">基于密度的方法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95%E2%80%93Autoencoder"><span class="toc-number">2.4.5.</span> <span class="toc-text">深度学习方法–Autoencoder</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%B3%95%E7%9B%98%E7%82%B9"><span class="toc-number">2.5.</span> <span class="toc-text">方法盘点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%A0%E7%BB%9F%E7%BB%9F%E8%AE%A1%E6%96%B9%E6%B3%95"><span class="toc-number">2.6.</span> <span class="toc-text">传统统计方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%9B%E5%88%86%E4%BD%8D%E8%B7%9D%E6%B3%95"><span class="toc-number">2.6.1.</span> <span class="toc-text">四分位距法</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Z-score"><span class="toc-number">2.6.2.</span> <span class="toc-text">Z-score</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Z-score-1"><span class="toc-number">2.6.3.</span> <span class="toc-text">Z-score</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AE%B1%E7%BA%BF%E5%9B%BE%E6%B3%95"><span class="toc-number">2.6.4.</span> <span class="toc-text">箱线图法</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E6%96%B9%E6%B3%95"><span class="toc-number">2.7.</span> <span class="toc-text">机器学习方法</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AD%A4%E7%AB%8B%E6%A3%AE%E6%9E%97%E7%AE%97%E6%B3%95"><span class="toc-number">2.7.1.</span> <span class="toc-text">孤立森林算法</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%90%86%E8%A7%A3"><span class="toc-number">2.7.1.1.</span> <span class="toc-text">理解</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%85%B7%E4%BD%93%E6%AD%A5%E9%AA%A4"><span class="toc-number">2.7.1.2.</span> <span class="toc-text">具体步骤</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%B8%B8%E6%95%B0-%F0%9D%91%90-%F0%9D%91%9B-%E7%9A%84%E8%AE%A1%E7%AE%97"><span class="toc-number">2.7.1.3.</span> <span class="toc-text">常数 𝑐(𝑛)的计算</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0%E4%BB%A3%E7%A0%81"><span class="toc-number">2.7.1.4.</span> <span class="toc-text">实现代码</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%80%82%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-number">2.7.1.5.</span> <span class="toc-text">适用场景</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E6%9B%B4%E9%AB%98%E7%BA%A7%E7%9A%84%E7%AE%97%E6%B3%95"><span class="toc-number">2.7.2.</span> <span class="toc-text">其他更高级的算法</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BC%A0%E7%BB%9F%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0%E7%AE%97%E6%B3%95"><span class="toc-number">3.</span> <span class="toc-text">传统机器学习算法</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%B7%9D%E7%A6%BB%E5%BA%A6%E9%87%8F%E9%80%9F%E6%9F%A5"><span class="toc-number">4.</span> <span class="toc-text">距离度量速查</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%BC%BA%E5%8C%96%E5%AD%A6%E4%B9%A0"><span class="toc-number">5.</span> <span class="toc-text">强化学习</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="anzhiyufont anzhiyu-icon-history"></i><span>最近发布</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/AI%E8%AE%BE%E8%AE%A1%E7%9B%B8%E5%85%B3/" title="AI设计相关">AI设计相关</a><time datetime="2026-11-27T09:11:51.834Z" title="发表于 2026-11-27 17:11:51">2026-11-27</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/AI%E7%9B%B8%E5%85%B3%E5%BC%80%E5%8F%91/" title="AI相关开发">AI相关开发</a><time datetime="2026-11-03T04:10:44.696Z" title="发表于 2026-11-03 12:10:44">2026-11-03</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/claude%20code%E7%9B%B8%E5%85%B3/" title="claude code相关">claude code相关</a><time datetime="2026-11-02T03:15:52.296Z" title="发表于 2026-11-02 11:15:52">2026-11-02</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/Agent%E5%BC%80%E5%8F%91/" title="Agent开发">Agent开发</a><time datetime="2026-11-02T03:15:01.520Z" title="发表于 2026-11-02 11:15:01">2026-11-02</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/" title="机器学习">机器学习</a><time datetime="2026-10-22T08:43:49.081Z" title="发表于 2026-10-22 16:43:49">2026-10-22</time></div></div></div></div></div></div></div></main><footer id="footer"><div id="footer-wrap"></div><div id="footer-bar"><div class="footer-bar-links"><div class="footer-bar-left"><div id="footer-bar-tips"><div class="copyright">&copy;2020 - 2026 By <a class="footer-bar-link" href="/" title="Zeno Qin" target="_blank">Zeno Qin</a></div></div><div id="footer-type-tips"></div></div><div class="footer-bar-right"><a class="footer-bar-link" target="_blank" rel="noopener" href="https://github.com/anzhiyu-c/hexo-theme-anzhiyu"></a></div></div></div></footer></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="sidebar-site-data site-data is-center"><a href="/archives/" title="archive"><div class="headline">文章</div><div class="length-num">98</div></a><a href="/tags/" title="tag"><div class="headline">标签</div><div class="length-num">68</div></a><a href="/categories/" title="category"><div class="headline">分类</div><div class="length-num">7</div></a></div><span class="sidebar-menu-item-title">功能</span><div class="sidebar-menu-item"><a class="darkmode_switchbutton menu-child" href="javascript:void(0);" title="显示模式"><i class="anzhiyufont anzhiyu-icon-circle-half-stroke"></i><span>显示模式</span></a></div><span class="sidebar-menu-item-title">标签</span><div class="card-tags"><div class="item-headline"></div><div class="card-tag-cloud"><a href="/tags/AI/" style="font-size: 0.88rem;">AI<sup>5</sup></a><a href="/tags/ASP-NET/" style="font-size: 0.88rem;">ASP.NET<sup>1</sup></a><a href="/tags/Agent/" style="font-size: 0.88rem;">Agent<sup>1</sup></a><a href="/tags/C/" style="font-size: 0.88rem;">C#<sup>4</sup></a><a href="/tags/C/" style="font-size: 0.88rem;">C++<sup>5</sup></a><a href="/tags/Claude-Code/" style="font-size: 0.88rem;">Claude Code<sup>1</sup></a><a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 0.88rem;">C语言<sup>1</sup></a><a href="/tags/ESP32/" style="font-size: 0.88rem;">ESP32<sup>1</sup></a><a href="/tags/FPS/" style="font-size: 0.88rem;">FPS<sup>1</sup></a><a href="/tags/HTML/" style="font-size: 0.88rem;">HTML<sup>1</sup></a><a href="/tags/MFC/" style="font-size: 0.88rem;">MFC<sup>1</sup></a><a href="/tags/PE/" style="font-size: 0.88rem;">PE<sup>1</sup></a><a href="/tags/QT/" style="font-size: 0.88rem;">QT<sup>1</sup></a><a href="/tags/Skills/" style="font-size: 0.88rem;">Skills<sup>1</sup></a><a href="/tags/WPF/" style="font-size: 0.88rem;">WPF<sup>3</sup></a><a href="/tags/ai/" style="font-size: 0.88rem;">ai<sup>3</sup></a><a href="/tags/cmake/" style="font-size: 0.88rem;">cmake<sup>1</sup></a><a href="/tags/doxygen/" style="font-size: 0.88rem;">doxygen<sup>1</sup></a><a href="/tags/git/" style="font-size: 0.88rem;">git<sup>1</sup></a><a href="/tags/json/" style="font-size: 0.88rem;">json<sup>1</sup></a><a href="/tags/nas/" style="font-size: 0.88rem;">nas<sup>1</sup></a><a href="/tags/ppt/" style="font-size: 0.88rem;">ppt<sup>1</sup></a><a href="/tags/python/" style="font-size: 0.88rem;">python<sup>1</sup></a><a href="/tags/slidev/" style="font-size: 0.88rem;">slidev<sup>1</sup></a><a href="/tags/xml/" style="font-size: 0.88rem;">xml<sup>1</sup></a><a href="/tags/yaml/" style="font-size: 0.88rem;">yaml<sup>1</sup></a><a href="/tags/%E4%BB%A3%E7%A0%81%E8%A7%84%E8%8C%83/" style="font-size: 0.88rem;">代码规范<sup>1</sup></a><a href="/tags/%E5%86%85%E6%A0%B8/" style="font-size: 0.88rem;">内核<sup>3</sup></a><a href="/tags/%E5%86%85%E6%A0%B8%E7%9B%B8%E5%85%B3/" style="font-size: 0.88rem;">内核相关<sup>5</sup></a><a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 0.88rem;">前端<sup>1</sup></a><a href="/tags/%E5%90%8E%E7%AB%AF/" style="font-size: 0.88rem;">后端<sup>1</sup></a><a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 0.88rem;">多线程<sup>1</sup></a><a href="/tags/%E5%BC%80%E5%8F%91/" style="font-size: 0.88rem;">开发<sup>4</sup></a><a href="/tags/%E6%8A%80%E6%9C%AF/" style="font-size: 0.88rem;">技术<sup>5</sup></a><a href="/tags/%E7%94%9F%E6%B4%BB/" style="font-size: 0.88rem;">生活<sup>3</sup></a><a href="/tags/%E7%BD%91%E7%BB%9C/" style="font-size: 0.88rem;">网络<sup>3</sup></a><a href="/tags/%E8%AE%BE%E8%AE%A1/" style="font-size: 0.88rem;">设计<sup>1</sup></a><a href="/tags/%E8%B0%83%E8%AF%95/" style="font-size: 0.88rem;">调试<sup>3</sup></a><a href="/tags/%E9%80%86%E5%90%91/" style="font-size: 0.88rem;">逆向<sup>6</sup></a><a href="/tags/%E9%AD%94%E6%B3%95/" style="font-size: 0.88rem;">魔法<sup>1</sup></a></div></div><hr/></div></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="anzhiyufont anzhiyu-icon-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="anzhiyufont anzhiyu-icon-circle-half-stroke"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="anzhiyufont anzhiyu-icon-arrows-left-right"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="anzhiyufont anzhiyu-icon-gear"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="anzhiyufont anzhiyu-icon-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><i class="anzhiyufont anzhiyu-icon-arrow-up"></i></button></div></div><div id="nav-music"><a id="nav-music-hoverTips" onclick="anzhiyu.musicToggle()" accesskey="m">播放音乐</a><div id="console-music-bg"></div><meting-js id="8152976493" server="netease" type="playlist" mutex="true" preload="none" theme="var(--anzhiyu-main)" data-lrctype="0" order="random" volume="0.7"></meting-js></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="anzhiyufont anzhiyu-icon-xmark"></i></button></nav><div class="is-center" id="loading-database"><i class="anzhiyufont anzhiyu-icon-spinner anzhiyu-pulse-icon"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div></div></div><div id="search-mask"></div></div><div id="rightMenu"><div class="rightMenu-group rightMenu-small"><div class="rightMenu-item" id="menu-backward"><i class="anzhiyufont anzhiyu-icon-arrow-left"></i></div><div class="rightMenu-item" id="menu-forward"><i class="anzhiyufont anzhiyu-icon-arrow-right"></i></div><div class="rightMenu-item" id="menu-refresh"><i class="anzhiyufont anzhiyu-icon-arrow-rotate-right" style="font-size: 1rem;"></i></div><div class="rightMenu-item" id="menu-top"><i class="anzhiyufont anzhiyu-icon-arrow-up"></i></div></div><div class="rightMenu-group rightMenu-line rightMenuPlugin"><div class="rightMenu-item" id="menu-copytext"><i class="anzhiyufont anzhiyu-icon-copy"></i><span>复制选中文本</span></div><div class="rightMenu-item" id="menu-pastetext"><i class="anzhiyufont anzhiyu-icon-paste"></i><span>粘贴文本</span></div><a class="rightMenu-item" id="menu-commenttext"><i class="anzhiyufont anzhiyu-icon-comment-medical"></i><span>引用到评论</span></a><div class="rightMenu-item" id="menu-newwindow"><i class="anzhiyufont anzhiyu-icon-window-restore"></i><span>新窗口打开</span></div><div class="rightMenu-item" id="menu-copylink"><i class="anzhiyufont anzhiyu-icon-link"></i><span>复制链接地址</span></div><div class="rightMenu-item" id="menu-copyimg"><i class="anzhiyufont anzhiyu-icon-images"></i><span>复制此图片</span></div><div class="rightMenu-item" id="menu-downloadimg"><i class="anzhiyufont anzhiyu-icon-download"></i><span>下载此图片</span></div><div class="rightMenu-item" id="menu-newwindowimg"><i class="anzhiyufont anzhiyu-icon-window-restore"></i><span>新窗口打开图片</span></div><div class="rightMenu-item" id="menu-search"><i class="anzhiyufont anzhiyu-icon-magnifying-glass"></i><span>站内搜索</span></div><div class="rightMenu-item" id="menu-searchBaidu"><i class="anzhiyufont anzhiyu-icon-magnifying-glass"></i><span>百度搜索</span></div><div class="rightMenu-item" id="menu-music-toggle"><i class="anzhiyufont anzhiyu-icon-play"></i><span>播放音乐</span></div><div class="rightMenu-item" id="menu-music-back"><i class="anzhiyufont anzhiyu-icon-backward"></i><span>切换到上一首</span></div><div class="rightMenu-item" id="menu-music-forward"><i class="anzhiyufont anzhiyu-icon-forward"></i><span>切换到下一首</span></div><div class="rightMenu-item" id="menu-music-playlist" onclick="window.open(&quot;https://y.qq.com/n/ryqq/playlist/8802438608&quot;, &quot;_blank&quot;);" style="display: none;"><i class="anzhiyufont anzhiyu-icon-radio"></i><span>查看所有歌曲</span></div><div class="rightMenu-item" id="menu-music-copyMusicName"><i class="anzhiyufont anzhiyu-icon-copy"></i><span>复制歌名</span></div></div><div class="rightMenu-group rightMenu-line rightMenuOther"><a class="rightMenu-item menu-link" id="menu-randomPost"><i class="anzhiyufont anzhiyu-icon-shuffle"></i><span>随便逛逛</span></a><a class="rightMenu-item menu-link" href="/categories/"><i class="anzhiyufont anzhiyu-icon-cube"></i><span>博客分类</span></a><a class="rightMenu-item menu-link" href="/tags/"><i class="anzhiyufont anzhiyu-icon-tags"></i><span>文章标签</span></a></div><div class="rightMenu-group rightMenu-line rightMenuOther"><a class="rightMenu-item" id="menu-copy" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-copy"></i><span>复制地址</span></a><a class="rightMenu-item" id="menu-commentBarrage" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-message"></i><span class="menu-commentBarrage-text">关闭热评</span></a><a class="rightMenu-item" id="menu-darkmode" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-circle-half-stroke"></i><span class="menu-darkmode-text">深色模式</span></a><a class="rightMenu-item" id="menu-translate" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-language"></i><span>轉為繁體</span></a></div></div><div id="rightmenu-mask"></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.cbd.int/@fancyapps/ui@6.1.6/dist/fancybox/fancybox.umd.js"></script><script src="https://cdn.cbd.int/instant.page@5.2.0/instantpage.js" type="module"></script><script src="https://cdn.cbd.int/vanilla-lazyload@19.1.3/dist/lazyload.iife.min.js"></script><script src="https://cdn.cbd.int/node-snackbar@0.1.16/dist/snackbar.min.js"></script><canvas id="universe"></canvas><script async src="https://npm.elemecdn.com/anzhiyu-theme-static@1.0.0/dark/dark.js"></script><script async src="/anzhiyu/random.js"></script><script src="/js/search/local-search.js"></script><div class="js-pjax"><script>if (!window.MathJax) {
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      tags: 'ams'
+    },
+    chtml: {
+      scale: 1.1
+    },
+    options: {
+      renderActions: {
+        findScript: [10, doc => {
+          for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+            const display = !!node.type.match(/; *mode=display/)
+            const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+            const text = document.createTextNode('')
+            node.parentNode.replaceChild(text, node)
+            math.start = {node: text, delim: '', n: 0}
+            math.end = {node: text, delim: '', n: 0}
+            doc.math.push(math)
+          }
+        }, '']
+      }
+    }
+  }
+  
+  const script = document.createElement('script')
+  script.src = 'https://cdn.cbd.int/mathjax@4.0.0/es5/tex-mml-chtml.js'
+  script.id = 'MathJax-script'
+  script.async = true
+  document.head.appendChild(script)
+} else {
+  MathJax.startup.document.state(0)
+  MathJax.texReset()
+  MathJax.typesetPromise()
+}</script><script>(() => {
+  const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+  if ($mermaid.length === 0) return
+  const runMermaid = () => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+    Array.from($mermaid).forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      const mermaidThemeConfig = '%%{init:{ \'theme\':\'' + theme + '\'}}%%\n'
+      const mermaidID = 'mermaid-' + index
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+
+      const renderV10 = () => {
+        renderFn.then(({svg}) => {
+          mermaidSrc.insertAdjacentHTML('afterend', svg)
+        })
+      }
+
+      const renderV9 = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+      }
+
+      typeof renderFn === 'string' ? renderV9(renderFn) : renderV10()
+    })
+  }
+
+  const loadMermaid = () => {
+    window.loadMermaid ? runMermaid() : getScript('https://cdn.cbd.int/mermaid@11.12.2/dist/mermaid.min.js').then(runMermaid)
+  }
+
+  anzhiyu.addGlobalFn('themeChange', runMermaid, 'mermaid')
+
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script><input type="hidden" name="page-type" id="page-type" value="post"></div><script>var visitorMail = "";
+</script><script async data-pjax src="https://cdn.cbd.int/anzhiyu-theme-static@1.0.0/waterfall/waterfall.js"></script><script src="https://cdn.cbd.int/qrcodejs@1.0.0/qrcode.min.js"></script><link rel="stylesheet" href="https://cdn.cbd.int/anzhiyu-theme-static@1.1.9/icon/ali_iconfont_css.css"><link rel="stylesheet" href="https://cdn.cbd.int/anzhiyu-theme-static@1.0.0/aplayer/APlayer.min.css" media="print" onload="this.media='all'"><script src="https://cdn.cbd.int/anzhiyu-blog-static@1.0.1/js/APlayer.min.js"></script><script src="https://cdn.cbd.int/hexo-anzhiyu-music@1.0.1/assets/js/Meting2.min.js"></script><script src="https://cdn.cbd.int/pjax@0.2.8/pjax.min.js"></script><script>let pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+var pjax = new Pjax({
+  elements: 'a:not([target="_blank"])',
+  selectors: pjaxSelectors,
+  cacheBust: false,
+  analytics: false,
+  scrollRestoration: false
+})
+
+document.addEventListener('pjax:send', function () {
+  // removeEventListener scroll 
+  anzhiyu.removeGlobalFnEvent('pjax')
+  anzhiyu.removeGlobalFnEvent('themeChange')
+
+  document.getElementById('rightside').classList.remove('rightside-show')
+  
+  if (window.aplayers) {
+    for (let i = 0; i < window.aplayers.length; i++) {
+      if (!window.aplayers[i].options.fixed) {
+        window.aplayers[i].destroy()
+      }
+    }
+  }
+
+  typeof typed === 'object' && typed.destroy()
+
+  //reset readmode
+  const $bodyClassList = document.body.classList
+  $bodyClassList.contains('read-mode') && $bodyClassList.remove('read-mode')
+})
+
+document.addEventListener('pjax:complete', function () {
+  window.refreshFn()
+
+  document.querySelectorAll('script[data-pjax]').forEach(item => {
+    const newScript = document.createElement('script')
+    const content = item.text || item.textContent || item.innerHTML || ""
+    Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+    newScript.appendChild(document.createTextNode(content))
+    item.parentNode.replaceChild(newScript, item)
+  })
+
+  GLOBAL_CONFIG.islazyload && window.lazyLoadInstance.update()
+
+  typeof panguInit === 'function' && panguInit()
+
+  // google analytics
+  typeof gtag === 'function' && gtag('config', '', {'page_path': window.location.pathname});
+
+  // baidu analytics
+  typeof _hmt === 'object' && _hmt.push(['_trackPageview',window.location.pathname]);
+
+  typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
+
+  // prismjs
+  typeof Prism === 'object' && Prism.highlightAll()
+})
+
+document.addEventListener('pjax:error', e => {
+  if (e.request.status === 404) {
+    pjax.loadUrl('/404.html')
+  }
+})</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script charset="UTF-8" src="https://cdn.cbd.int/anzhiyu-theme-static@1.1.5/accesskey/accesskey.js"></script></div><div id="popup-window"><div class="popup-window-title">通知</div><div class="popup-window-divider"></div><div class="popup-window-content"><div class="popup-tip">你好呀</div><div class="popup-link"><i class="anzhiyufont anzhiyu-icon-arrow-circle-right"></i></div></div></div></body></html>

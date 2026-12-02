@@ -1,0 +1,1366 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="dark"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"><title>dump分析 | Zeno Qin的个人博客</title><meta name="keywords" content="调试"><meta name="author" content="Zeno Qin"><meta name="copyright" content="Zeno Qin"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#18171d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-touch-fullscreen" content="yes"><meta name="apple-mobile-web-app-title" content="dump分析"><meta name="application-name" content="dump分析"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="#18171d"><meta property="og:type" content="article"><meta property="og:title" content="dump分析"><meta property="og:url" content="https://che77a38.github.io/posts/dump%E5%88%86%E6%9E%90/index.html"><meta property="og:site_name" content="Zeno Qin的个人博客"><meta property="og:description" content="此处记录一些dump分析相关操作   Windows上程序Dump文件分析Dump 分析核心是先定位异常类型，再从基础信息到深度根因逐层拆解，核心工具为 WinDbg Preview（微软官方推荐新版），辅助工具为 Sysinternals 套件、DebugDiag    Dump 类型 适用场景"><meta property="og:locale" content="zh-CN"><meta property="og:image" content="https://che77a38.github.io/img/Avatar.jpeg"><meta property="article:author" content="Zeno Qin"><meta property="article:tag"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://che77a38.github.io/img/Avatar.jpeg"><meta name="description" content="此处记录一些dump分析相关操作   Windows上程序Dump文件分析Dump 分析核心是先定位异常类型，再从基础信息到深度根因逐层拆解，核心工具为 WinDbg Preview（微软官方推荐新版），辅助工具为 Sysinternals 套件、DebugDiag    Dump 类型 适用场景"><link rel="shortcut icon" href="/favicon.ico"><link rel="canonical" href="https://che77a38.github.io/posts/dump%E5%88%86%E6%9E%90/"><link rel="preconnect" href="//cdn.cbd.int"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><meta name="google-site-verification" content="xxx"/><meta name="baidu-site-verification" content="code-xxx"/><meta name="msvalidate.01" content="xxx"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.cbd.int/node-snackbar@0.1.16/dist/snackbar.min.css" media="print" onload="this.media='all'"><link rel="stylesheet" href="https://cdn.cbd.int/@fancyapps/ui@6.1.6/dist/fancybox/fancybox.css" media="print" onload="this.media='all'"><script>const GLOBAL_CONFIG = {
+  linkPageTop: undefined,
+  peoplecanvas: {"enable":true,"img":"https://upload-bbs.miyoushe.com/upload/2024/07/27/125766904/ba62475f396df9de3316a08ed9e65d86_5680958632268053399..png"},
+  postHeadAiDescription: {"enable":true,"gptName":"AnZhiYu","mode":"local","switchBtn":false,"btnLink":"https://afdian.net/item/886a79d4db6711eda42a52540025c377","randomNum":3,"basicWordCount":1000,"key":"xxxx","Referer":"https://xx.xx/"},
+  diytitle: {"enable":true,"leaveTitle":"w(ﾟДﾟ)w 不要走！再看看嘛！","backTitle":"♪(^∇^*)欢迎肥来！"},
+  LA51: undefined,
+  greetingBox: undefined,
+  twikooEnvId: '',
+  commentBarrageConfig:undefined,
+  music_page_default: "nav_music",
+  root: '/',
+  preloader: {"source":3},
+  friends_vue_info: undefined,
+  navMusic: true,
+  mainTone: undefined,
+  authorStatus: undefined,
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":true,"languages":{"hits_empty":"找不到您查询的内容：${query}"}},
+  translate: {"defaultEncoding":2,"translateDelay":0,"msgToTraditionalChinese":"繁","msgToSimplifiedChinese":"简","rightMenuMsgToTraditionalChinese":"转为繁体","rightMenuMsgToSimplifiedChinese":"转为简体"},
+  noticeOutdate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":330},
+  copy: {
+    success: '复制成功',
+    error: '复制错误',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    simplehomepage: true,
+    post: false
+  },
+  runtime: '天',
+  date_suffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: {"copy":true,"copyrightEbable":true,"limitCount":50,"languages":{"author":"作者: Zeno Qin","link":"链接: ","source":"来源: Zeno Qin的个人博客","info":"著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。","copySuccess":"复制成功，复制和转载请标注本文地址"}},
+  lightbox: 'fancybox',
+  Snackbar: {"chs_to_cht":"你已切换为繁体","cht_to_chs":"你已切换为简体","day_to_night":"你已切换为深色模式","night_to_day":"你已切换为浅色模式","bgLight":"#425AEF","bgDark":"#1f1f1f","position":"top-center"},
+  source: {
+    justifiedGallery: {
+      js: 'https://cdn.cbd.int/flickr-justified-gallery@2.2.0/dist/fjGallery.min.js',
+      css: 'https://cdn.cbd.int/flickr-justified-gallery@2.2.0/dist/fjGallery.css'
+    }
+  },
+  isPhotoFigcaption: false,
+  islazyload: true,
+  isAnchor: false,
+  shortcutKey: undefined,
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  configTitle: 'Zeno Qin的个人博客',
+  title: 'dump分析',
+  postAI: '',
+  pageFillDescription: 'Windows上程序Dump文件分析, 最新的Windbg安装, 生成转储文件, PDB文件详解, PDB 文件包含的核心信息, PDB 的主要作用, PDB与生成EXEx2FDLL的匹配机制, PDB文件生成, 常见默认路径, 分析环境搭建, 命令行中配置源码路径与符号路径, 加载dump与符号步骤, 完整 Dump 分析全流程, 程序崩溃闪退异常退出的分析流程, 内存碎片、内存泄漏、内存不足的分析流程, 定位导致碎片的核心分配源, 找到分配调用栈定位到具体代码, 针对.NET程序的补充, 指令!eeheap -gc详解, 堆损坏导致内存资源不足排查场景, WFP中导致原因, 一些指令盘点, Global Flags, 安装方式, windows SDK, 通过 WinDbg Preview（微软商店版）安装, 使用方式, 开启PageHeap操作, SOS交互指令盘点, 详细记录分析过程, 第一次, 第二次, 确定dump类型, 确定是否异常终止, 列出托管线程(CLR 视图), 取关键线程的托管栈, 取GC堆与线程池, 查看碎片信息, 总结, 确定是否异常终止, 取异步状态机全景此处记录一些分析相关操作上程序文件分析分析核心是先定位异常类型再从基础信息到深度根因逐层拆解核心工具为微软官方推荐新版辅助工具为套件类型适用场景特点完整用户态内存泄漏碎片死锁复杂崩溃分析包含进程完整内存堆线程模块信息体积大是内存问题分析的唯一选择小内存转储常规崩溃快速定位仅包含异常线程调用栈基础模块信息体积小无法分析内存堆问题内核完整转储系统蓝屏驱动崩溃内核池碎片包含系统内核完整内存需系统崩溃时自动生成或手动抓取最新的安装从微软商店下载的有漂亮的图形界面菜单点击按钮还有调用栈线程内存等可视化窗口访问微软官方安装页面找到直接安装部分下载文件或直接下载最新版本的包提取自文件过安装的是版它不含且依赖微软商店联网下载依赖要拿到离线安装必带的版本必须走独立安装路线访问微软官方页这里面包含和工具这个的安装过程也是要联网的如果想离线下载直接找一台电脑将目录拷贝到目标机器使用生成转储文件任务管理器右键进程创建转储文件自动生成完整仅适用于当前运行的进程线上环境首选抓取进程完整内存核心参数必须携带否则无堆内存数据进程进程名输出路径进程崩溃时自动抓取捕获所有未处理异常进程输出路径当进程时连续间隔超过自动抓两个进程为了减少痛苦必须用这个时开始抓取你可以设置大一点连续超过时总计生成个保存地当窗体内都没有响应自动产生文件这个是将注册到中当程序崩溃时自动产生文件也可以借助机制生成当程序内存超过的时候自动生成程序中一旦抛出了异常自动生成在进程发生第一次未处理的异常时生成转储将捕获的异常类型限定为内存不足异常与您日志中的错误完全匹配附加进程后执行路径生成完整文件详解程序数据库是微软开发的一种文件格式用于存储程序的调试信息通常与编译生成的等二进制文件配套出现即使源代码完全未修改重新编译生成的也可能不同可以默认认为每次编译的都是不同文件包含的核心信息符号信息函数名变量名类名等帮助调试器将二进制地址映射到可读的代码标识行号信息二进制指令与源代码行号的对应关系支持源码级调试如设置断点单步执行类型信息结构体类枚举等数据类型的定义用于调试时查看变量的具体结构全局静态变量信息记录这些变量的地址和类型的主要作用调试程序在等工具中没有就无法进行源码级调试只能看到汇编代码崩溃分析通过可以将崩溃时的调用堆栈转换为具体的函数名和行号快速定位问题性能分析性能分析工具如需要来将性能数据关联到具体函数与生成的匹配机制调试器通过以下方式验证是否与二进制文件匹配检查中的是否与头中的一致检查时间戳是否匹配若不匹配调试器会拒绝加载或提示符号不匹配文件生成默认情况下会包含但具体取决于编译配置和项目设置配置默认一定会生成且包含完整的调试信息行号变量名等因为模式的核心目的就是调试配置默认也会生成但调试信息可能相对精简取决于编译器设置很多开发者误以为不生成其实默认是开启的仅在手动关闭生成调试信息选项时才会跳过常见默认路径项目解决方案根目录或文件夹如项目解决方案根目录或文件夹如若为子项目可能在子项目目录下的中若找不到可通过项目属性查看项目右键项目属性生成输出路径此处显示的目录即为所在位置项目右键项目属性链接器调试生成调试信息确认开启同时查看常规输出文件路径通常与输出文件同目录分析环境搭建特性默认符号路径默认源路径核心作用定位文件程序数据库定位源代码文件等关联文件文件等源码文件核心功能将内存地址函数名行号类型信息映射基于的行号信息找到实际源码文件无此路径的后果只能看到内存地址无法解析函数名行号能看到函数名行号但无法显示源码典型配置示例可视化配置符号路径符号文件就是的翻译字典它能把内存里的十六进制地址翻译成你能看懂的函数名代码行号没有它所有分析都是无效的点击左上角的文件按钮左侧菜单找到设置点击进入调试设置界面在设置页找到调试设置往下滑动找到符号路径输入框按以下格式填写分两部分微软官方符号你自己的程序路径你的程序所在文件夹路径前半段是固定写法告诉从符号服务器下载文件本地缓存文件夹会自动创建不用手动新建下载过的系统符号会存在这里下次不用重复下载后面的链接是微软官方的符号服务器提供所有系统的符号文件分号后面替换成你自己的程序文件夹路径比如你的程序编译后和在同一个文件夹就填这个路径完整例子本地缓存文件改到盘将与二进制文件放在同一目录最简单的方式将所有和对应的复制到同一个文件夹会自动在该目录下查找匹配的验证符号是否加载成功中执行命令会列出所有加载的模块若符号加载成功会在模块信息中看到可选往下找到源码路径填写你程序的源码文件夹路径配置后调试时能直接跳转到崩溃的代码行点击右下角保存关闭设置窗口全局配置就完成了命令行中配置源码路径与符号路径下面命令仅对当前会话生效若要永久生效需在文件符号文件路径源文件路径中设置或修改配置文件符号路径命令覆盖追加设置后需生效源码路径命令覆盖追加路径不匹配时用映射路径含空格需用引号包裹符号路径相关覆盖式设置符号路径替换原有所有路径示例设置你的符号路径微软服务器缓存本地目录追加式添加符号路径保留原有新增路径示例在原有路径基础上添加另一个本地目录查看当前符号路径简洁输出或详细输出显示每个路径的状态重置符号路径为默认作用恢复到默认符号路径通常为空或系统默认关键补充设置后生效设置符号路径后需执行让重新加载符号重新加载所有模块的符号或指定模块重新加载更高效详细列出所有模块的符号状态或更简洁的筛选版你的名称替换成你的自定义名比如指标判断符号状态说明自定义符号加载成功仅加载了公共符号无调试信息完全没加载符号延迟加载未实际加载源码路径相关直接设置新的源码路径清空原有路径示例设置单个源码目录示例设置多个源码目录分号分隔追加式添加源码路径作用保留原有路径新增源码目录示例追加一个新的源码目录查看当前源码路径简洁输出或详细输出重置源码路径为默认解决中源码路径与本地不一致的问题中记录的是编译时的源码路径比如编译机上的若本地源码路径不同如会找不到源码需用映射路径自动将中的源码路径映射到本地指定目录手动映射精准匹配将编译时的路径映射到本地路径加载与符号步骤加载文件开启符号加载详细日志执行后输出就是开启成功作用是让告诉你它去哪里找符号有没有找到哪里出错了加载需要的符号与源码强制重载所有符号是强制的意思让重新加载所有模块的符号文件最终验证符号状态执行后会列出所有加载的模块看模块前面的标记带微软官方符号加载成功带你的程序私有加载成功完美匹配无任何标记符号加载失败需要排查路径版本程序位数位必须用位位同理完整分析全流程程序崩溃闪退异常退出的分析流程程序崩溃闪退异常退出的分析流程一键自动分析定位崩溃根因这是最强大的命令会自动解析里的异常输出完整的崩溃报告你只需要关注个核心部分异常代码直接告诉你崩溃的类型常见异常代码含义内存访问违例最常见空指针数组越界写只读内存内存不足分配内存失败栈溢出无限递归超大局部变量断点触发程序里有调试断点调用栈崩溃的核心线索这里会从下往上列出函数调用的完整顺序最顶部的就是崩溃时正在执行的函数示例翻译崩溃在的函数里偏移的位置故障指令崩溃时执行的指令地址对应具体的函数如果是系统蓝屏的内核这里会显示蓝屏类型用户态程序崩溃一般显示补充分析确认完整执行流查看当前崩溃线程的详细调用栈带参数查看所有线程的调用栈排查是否是其他线程触发的崩溃查看当前函数的局部变量定位空指针变量异常查看寄存器状态确认异常地址内存碎片内存泄漏内存不足的分析流程必须用抓取的完整否则没有堆内存数据无法分析确认是不是内存碎片问题进程总空闲内存大小最大的连续空闲内存块大小碎片判定标准很大但远小于你程序要分配的内存大小就是虚拟地址空间碎片示例总空闲内存有但最大的连续块只有你要分配的连续内存就会报内存不足这就是典型的碎片问题确认堆内存碎片严重程度这个命令会列出进程里所有的堆每个进程至少有个默认堆可能有自定义堆核心看每个堆的这几个指标指标碎片判断逻辑空闲块数量数量越多碎片越严重堆内总空闲内存大小堆内最大的连续空闲块大小有没有标记低碎片堆开启后碎片会大幅减少堆碎片判定标准很大但很小数量达到几万几十万就是堆内存碎片严重定位导致碎片的核心分配源从的结果里复制碎片最严重的堆的句柄第一列的十六进制数比如输入命令查看这个堆的内存块分配统计执行后会按占用大小排序核心看内存块大小块数量总占用重点关注数量最多的比如字节有万个这个就是导致碎片的高频分配内存块找到分配调用栈定位到具体代码必须提前用开启了堆栈回溯否则看不到调用栈输入命令过滤出所有对应大小的内存块把换成上一步找到的高频分配执行后会列出所有对应内存块的地址随便选一个内存块地址输入命令查看分配调用栈把地址换成你复制的内存块地址执行后看输出里的部分就是分配这个内存块的完整函数调用顺序从下往上看就能找到你代码里的哪一行哪个函数在频繁分配内存导致碎片针对程序的补充程序的内存碎片都来自大对象堆大于字节的对象会分配在这里默认不会被压缩专门分析步骤如下加载调试扩展查看堆整体情况重点看占用查看堆内所有空闲块统计碎片程度查看所有大对象定位频繁分配的对象查看固定对象会阻止压缩加剧碎片指令详解表明是单堆位桌面程序默认单堆服务器程序可能多堆代龄起始地址标注了代对象在内存中的起始地址仅用于调试定位对象小对象堆核心使用区域大对象堆碎片重灾区固定对象堆汇总信息这是程序托管堆的内存使用报告能清晰看到托管堆的分配提交大小和各区域的碎片情况程序当前托管堆碎片程度极低内存使用健康堆程序的内存由垃圾回收器管理将内存分为多个堆段和代龄目的是高效回收无用对象减少碎片代龄按对象存活时间分代代是最新创建的临时对象代是存活最久的老对象如全局变量分配大小实际已分配给对象使用的内存提交大小向操作系统申请并已锁定的内存即使未分配给对象也无法被系统回收提交大小分配大小差值内存碎片重要评估指标碎片判断的差值越小碎片越少差值大说明有大量未使用但被锁定的内存即碎片堆损坏导致内存资源不足排查场景能发现堆损坏的结果无法直接定位代码行堆损坏的本质你之前检测到的堆元数据损坏回指指针错误相当于库存台账被篡改撕毁管理员堆管理器已经无法正确识别哪些内存块可用哪些已释放后续内存操作失败当程序后续调用申请内存时堆管理器查台账发现无法找到可用的内存块因为台账坏了此时它不会说台账坏了而是返回内存分配失败的错误码比如对应程序层面的误判绝大多数程序的错误处理逻辑会把内存分配失败直接解读为系统内存资源不足并将这个错误信息记录到全局异常日志中而非识别出底层的堆损坏问题为什么直接用定位不到代码行你之前的操作是堆损坏后才检测相当于案发现场已被破坏延迟崩溃特性堆损坏比如第行代码破坏元数据不会立即崩溃程序可能继续运行直到后续调用申请内存时比如第行才触发错误调用栈丢失此时看到的崩溃调用栈是第行申请内存而非真正导致堆损坏的第行托管非托管隔离是托管程序只能分析原生堆非托管无法直接关联到代码需要加载扩展解析托管调用栈确保程序生成了符号文件模式默认生成模式需手动勾选生成调试信息启用让错误即时崩溃以管理员身份打开命令提示符执行替换为你的程序名比如启用全页堆让每个非托管堆分配占用独立内存页一旦出现越界写释放后使用程序会立即崩溃而非延迟崩溃且崩溃点就是导致堆损坏的代码行用启动附加程序方式直接启动程序推荐能捕获全程方式附加已运行的程序忽略初始断点直接运行程序忽略退出断点方便查看崩溃信息加载扩展解析托管调用栈是程序需加载扩展才能看到代码的调用栈如如复现问题捕获崩溃现场触发导致堆损坏的场景比如点击某个按钮此时程序会立即崩溃会暂停并显示崩溃信息定位具体代码行执行以下命令逐层解析崩溃原因查看原生调用栈非托管简洁调用栈带参数的调用栈更详细能看到崩溃的原生函数比如或确认是堆操作触发的崩溃查看托管调用栈代码显示托管调用栈带函数参数此时会直接显示出崩溃的代码行比如其中就是具体的代码行号验证堆损坏的具体内存地址可选崩溃地址查看崩溃地址所属的堆块能确认该地址是之前检测到的损坏堆块关联到具体的内存分配释放操作中导致原因中导致堆损坏误报内存不足的最高发场景非托管资源释放后仍访问高发场景中大量控件依赖非托管资源如调用释放后未置空引用后续代码仍访问是最常见的堆损坏原因跨线程操作对象隐性堆损坏元素如必须在线程访问跨线程操作会导致对象的非托管句柄被异常释放复用进而破坏堆结构原因对象的非托管句柄如由线程管理跨线程写入会导致线程可能正在释放该句柄对应的堆内存后台线程同时往该内存写数据造成释放后使用或缓冲区越界最终触发堆的回指指针错误时缓冲区大小不匹配缓冲区下溢溢出中调用如系统对话框注册表操作时若传入的缓冲区大小计算错误会直接导致堆内存越界破坏元数据弱引用不当使用访问已回收对象中用管理大对象如图片控件时若未检查对象是否已被回收强制转换后操作会触发释放后使用一些指令盘点查看用户态基本信息包括类型进程名抓取时间或更直接的查看内核类型只针对内核验证完整性查看当前调试的进程基本信息查看类型是否为完整内存列出所有实际加载的模块关键找正确模块名小写列出所有模块的完整列表命令含义解析状态标识含义对内存碎片分析的影响系统第三方库的完整符号加载无影响调试命令可正常执行私有符号加载如无影响可解析更多私有函数加分项程序的公共符号无私有不影响碎片分析仅函数名可能显示不全仅导出符号如无影响仅无法解析非导出函数无符号如无影响全称可执行文件为是微软调试工具集里的核心工具不带参数运行弹出你现在的可视化界面带参数运行如直接在命令行执行配置不弹出界面核心作用是给系统或特定进程配置调试标志强化内存错误检测比如你遇到的堆损坏内存泄漏调试日志记录异常捕获等能力是定位底层内存问题的关键工具安装方式通过软件开发工具包安装下载页运行安装包后不需要安装完整只需要勾选调试工具这一个组件体积约其他组件可以全部取消默认安装路径通过微软商店版安装微软新版调试工具已内置使用方式开启操作的核心作用是让内存违规从隐性延迟崩溃变成即时可控崩溃命令行用法为进程名启用全页堆让内存违规即时崩溃禁用全页堆进程名启用或禁用后直接打开程序就能生效了下面是界面操作界面顶部的标签在右边是针对单个程序配置的页面不会影响系统全局在输入框中填写你的程序的完整文件名必须带后缀勾选右侧的选项列表中找到这个复选框把它勾选上保存配置点击右下角的应用或确定按钮保存这个配置验证配置是否生效重启你的程序用附加到进程执行命令如果看到堆类型显示为说明配置成功配置完成后复现你之前的堆损坏场景程序会立即崩溃此时用捕获崩溃现场加载扩展执行就能直接定位到导致堆损坏的代码行交互指令盘点加载打开转储文件打开转储文件再使用托管调试工具调试安装在里用命令调试程序崩溃转储是的托管调试扩展插件专门用来调试运行时托管代码原生只能看机器码线程内存看不懂托管对象线程池异常装上才能解析托管世界本身只懂原生寄存器原生线程内存字节原生异常托管代码跑在虚拟机里对象堆托管线程托管异常方法表这些都是内部数据结构原生调试器完全看不懂就是桥接层把内部二进制数据翻译成人可读的调试信息也就是你前面表格里那一整套命令全部都是命令分析目标命令等价命令操作看全局与线程池诊断工具进程内存看所有锁与等待队列锁调试窗口并行堆栈锁看所有托管线程状态调试窗口线程看全部托管线程调用栈调试窗口并行堆栈所有线程完整堆栈托管非托管并行堆栈混合模式调试当前线程完整堆栈托管非托管调用堆栈启用本机代码调试单线程堆栈参数局部变量调试窗口调用堆栈局部变量看当前栈上所有对象内存窗口查看寄存器栈指针查看对象详细属性字段监视窗口输入类型地址打印值类型对象内容监视窗口展开值类型实例计算对象引用图总大小内存诊断对象大小含引用切换当前托管线程线程窗口双击切换目标线程查看堆托管堆统计信息诊断工具内存使用情况按类型统计枚举堆全部对象内存诊断查看对象实例列表按类型名过滤堆对象内存窗口筛选对应类型按过滤堆对象内存窗口筛选对应类型显示堆碎片统计仅支持内存诊断查看堆碎片查找对象引用链找根内存诊断选中对象查看引用查看对象在堆中所属代段内存诊断查看对象代龄打印方法表信息反编译查看类型元数据列出某类型的所有方法反编译查看类型方法列表名称反查无原生打印方法元数据信息调用堆栈查看方法符号信息打印方法代码反编译窗口查看反汇编托管方法机器码反汇编窗口调试窗口反汇编由指令地址反查托管方法调用堆栈窗口解析地址符号打印托管异常对象详情异常窗口监视窗口查看异常对象查看方法异常处理块无原生查看模块元数据模块窗口调试窗口模块列出模块所有类型模块窗口选中模块查看类型打印字符串对象内容监视窗口直接展开对象查看数组对象内容监视窗口展开数组实例显示终结队列内存诊断查看终结队列统计显示各代大小段信息诊断工具内存摘要查看代大小显示加载器堆占用无原生显示信息模块窗口查看应用域加载程序集显示程序集信息模块窗口选中程序集查看详情枚举句柄弱强句柄内存诊断句柄统计打印句柄统计报告内存诊断句柄统计查看状态机支持无原生任务窗口可部分替代查看调试扩展版本无直接对应打印进程加载版本模块窗口查看版本堆完整性校验排查堆损坏可用通常不可用无原生遍历整个堆输出详细信息无原生打印互操作状态中互操作场景大幅缩减该命令通常输出为空仅在或启用互操作时才有意义无原生设置符号服务器选项调试符号查看命令帮助无文档查阅设置托管函数断点仅活进程无效设置函数断点详细记录分析过程第一次下面所有原始数据都是截取的部分输出查看线程池信息说明抓取时刻把跑满了线程池几乎全部的工作线程都在忙碌中无法响应新的异步任务调度同步块查看命令这是被锁住的对象类型即核心定时器队列说明当前持有该锁的线程是为调试器编号的线程说明当前有个请求在排队等待这个锁这是典型的全局严重锁争用查看所有线程的状态线程即主线程线程池持有锁线程池正在执行托管代码处于协作式模式意味着该线程正在执行密集托管代码如果此时要求暂停线程协作模式下的自旋线程如果未能及时到达安全点就会导致整个进程的停顿时间被大幅拉长后台线程如在模式下狂飙由于未的循环瞬间制造了数千万个对象引发了的全局回收请求主线程执行到处的时响应了暂停信号进入停顿等待状态后台线程陷入锁争用无法迅速完成握手线程池里的数十个线程因为都在疯狂抢占同一个互斥锁跑满导致停顿无法迅速结束线程在等待恢复期间无法处理的重绘和鼠标点击消息操作系统判定窗口无响应直接触发了抓取查看所有线程的托管调用栈发现大量线程卡在锁上个线程出现如下调用栈捕获正在执行业务循环的线程正在执行正在执行正在执行正在执行查看线程卡在哪里切换到线程并导出栈上所有托管对象代表实际捕获的栈对象列表部分进一步查看这个字符串的值或缩写说明线程当时正处于打开的模态窗口期间在哪什么原因闪退进入主线程打印带局部变量与参数的完整堆栈抓取到的底层原始输出节选顶层停顿帧进入了内部停顿点是编译器在托管代码调用底层运行时函数进入安全点暂停时插入的过渡栈帧直接标明主线程此时发现正在为万个对象进行全局停顿主线程便在这个指令处被就地休眠挂起准备调度执行委托接收并处理消息进制正是消息号弹窗打开的二级模态消息泵底层程序入口托管堆统计按类型统计万个对象光在堆上占用的内存就达到了是类内部定义的私有嵌套类在整个运行时体系中没有任何其他会创建类型的对象它百分之百是由创建出来的查询标准数量仅个标准计时器也可以使用微软底层分析库简称直接挂载文件并遍历了它的整个垃圾回收堆提取该数据源码如下载入的文件获取内部对应类型的描述符遍历托管堆上所有代的每一个存活对象并计数输出最终统计结果第二次确定类型通过推导类型实测解码对照中位值名称完整内存数据段型意味着堆栈模块句柄线程上下文都在内确定是否异常终止不携带崩溃上下文是主动外部抓取非异常终止列出托管线程视图线程数个后台线程是唯一唯一处于非非业务执行状态的线程刚做完对象分配正在原生同步调用内等待响应含义后台状态线程已调用完成全部初始化线程池工作线程不可中断正在执行线程池工作线程可中断阻塞等待线程池工作线程可中断已挂起取关键线程的托管栈列出线程索引供使用标识当前选中线程取关键线程的托管栈主线程索引当前在跑上一帧这是的方法的启动点但是被同步调用而不是这是库的对应的这是的方法被后的在线程上消息泵最底主线程正在执行对应状态的被状态机调用由上层驱动这是自动束流建立流程的中间步骤温控仪数据落盘索引在等温控仪数据落盘任务前在内部循环同步读索引唯一非工作线程同步读取当前阻塞等待响应是同步调用等到底层返回才会退出如果失联这个线程会一直卡在这里连接状态写索引内部循环连接状态写线程在中典型的轮询循环工控机接收索引触发工控机数据接收阻塞在由内部周期性唤醒来检查这是标准的接收循环模式两路串口接收索引两路串口阻塞在上标准异步串口接收都各自阻塞在串口等待说明应用至少占用两路串口设备其余线程这些线程都在中等待任务分配是空闲的工作线程取堆与线程池堆与同步块统计有持续后台工作非节选段段段单堆典型桌面单机占用且段数这是长时间运行大量对象存活的典型形态系统会持有大量短命长命混合对象总分配提交对于一个运行多日的工业控制程序而言正常但段数过多说明可能存在轻微碎片查看碎片信息堆类型分布终结队列句柄类型分布消费者升序末段类型业务语义普通系统实际值容器多为路径缓存通知链通用绑定实例反射缓存通用事件反射碎片信息输出中段个的碎片块最大字节被释放的大块主要来自值绑定列表项动画渲染节选渲染对象总结系统是压力的最大来源三者合计占总对象的总大小的这是必然的固有开销不属于泄漏通知订阅累积个每个的每个属性都生成一个订阅实例这通常不构成泄漏但若持有不当会持续增长个的碎片块中存在显著的对象代际交错的频繁被释放导致内出现大量空洞这本身不致命但会随运行时间持续增长句柄弱短句柄依赖句柄数量偏高但与应用规模一致未发现句柄泄漏没有持续增长证据因为只有帧快照终结队列个待终结对象个其中是本身不需要终结出现在这里是内部统计是反射发出个个后者通常在关闭后随释放当前堆中个个说明多个可能没有关闭或者被某些全局对象持有引用这是一处值得关注的潜在保留根确定是否异常终止取堆上残留异常对象预分配占位预分配占位预分配占位真实抛出仅个对象其中个为预分配占位没有挂起未处理的异常解码线程状态位取异步状态机全景取异步状态机视图状态机类型关联硬件业务当前点工业控制计算机接收实际在阻塞轮询连接尝试等待温控仪周期读取周期读剂量控制器周期读实时波纹计算数据落盘灯丝状态灯刷新数据落盘自动束流建立正在驱动下一个状态模块等待初始化工控机命令接收实际在阻塞线程顶栏时钟工控机命令解析硬件状态总监控剂量控制器发送进程同时运行个状态机',
+  isPost: true,
+  isHome: false,
+  isHighlightShrink: false,
+  isToc: true,
+  postUpdate: '2026-09-09 17:30:09',
+  postMainColor: '',
+}</script><noscript><style type="text/css">
+  #nav {
+    opacity: 1
+  }
+  .justified-gallery img {
+    opacity: 1
+  }
+
+  #recent-posts time,
+  #post-meta time {
+    display: inline !important
+  }
+</style></noscript><script>(win=>{
+      win.saveToLocal = {
+        set: (key, value, ttl) => {
+          if (ttl === 0) return
+          const now = Date.now()
+          const expiry = now + ttl * 86400000
+          const item = {
+            value,
+            expiry
+          }
+          localStorage.setItem(key, JSON.stringify(item))
+        },
+      
+        get: key => {
+          const itemStr = localStorage.getItem(key)
+      
+          if (!itemStr) {
+            return undefined
+          }
+          const item = JSON.parse(itemStr)
+          const now = Date.now()
+      
+          if (now > item.expiry) {
+            localStorage.removeItem(key)
+            return undefined
+          }
+          return item.value
+        }
+      }
+    
+      win.getScript = (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        script.onerror = reject
+        script.onload = script.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+
+        Object.keys(attr).forEach(key => {
+          script.setAttribute(key, attr[key])
+        })
+
+        document.head.appendChild(script)
+      })
+    
+      win.getCSS = (url, id = false) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onerror = reject
+        link.onload = link.onreadystatechange = function() {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          link.onload = link.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(link)
+      })
+    
+      win.activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#18171d')
+        }
+      }
+      win.activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f7f9fe')
+        }
+      }
+      const t = saveToLocal.get('theme')
+    
+        if (t === 'dark') activateDarkMode()
+        else if (t === 'light') activateLightMode()
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        if (asideStatus === 'hide') {
+          document.documentElement.classList.add('hide-aside')
+        } else {
+          document.documentElement.classList.remove('hide-aside')
+        }
+      }
+    
+      const detectApple = () => {
+        if(/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)){
+          document.documentElement.classList.add('apple')
+        }
+      }
+      detectApple()
+    })(window)</script><meta name="generator" content="Hexo 8.1.1"></head><body data-type="anzhiyu"><div id="web_bg"></div><div id="an_music_bg"></div><div id="loading-box" onclick="document.getElementById(&quot;loading-box&quot;).classList.add(&quot;loaded&quot;)"><div class="loading-bg"><img class="loading-img nolazyload" alt="加载头像" src="/img/Avatar.jpeg"/><div class="loading-image-dot"></div></div></div><script>const preloader = {
+  endLoading: () => {
+    document.getElementById('loading-box').classList.add("loaded");
+  },
+  initLoading: () => {
+    document.getElementById('loading-box').classList.remove("loaded")
+  }
+}
+window.addEventListener('load',()=> { preloader.endLoading() })
+setTimeout(function(){preloader.endLoading();},10000)
+
+if (true) {
+  document.addEventListener('pjax:send', () => { preloader.initLoading() })
+  document.addEventListener('pjax:complete', () => { preloader.endLoading() })
+}</script><link rel="stylesheet" href="https://cdn.cbd.int/anzhiyu-theme-static@1.1.10/progress_bar/progress_bar.css"/><script async="async" src="https://cdn.cbd.int/pace-js@1.2.4/pace.min.js" data-pace-options="{ &quot;restartOnRequestAfter&quot;:false,&quot;eventLag&quot;:false}"></script><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><div id="nav-group"><span id="blog_name"><div class="back-home-button"><i class="anzhiyufont anzhiyu-icon-grip-vertical"></i><div class="back-menu-list-groups"><div class="back-menu-list-group"><div class="back-menu-list-title">网页</div><div class="back-menu-list"><a class="back-menu-item" target="_blank" rel="noopener" href="https://hexo.anheyu.com/" title="博客"><img class="back-menu-item-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/favicon.ico" alt="博客"/><span class="back-menu-item-text">博客</span></a></div></div><div class="back-menu-list-group"><div class="back-menu-list-title">项目</div><div class="back-menu-list"><a class="back-menu-item" target="_blank" rel="noopener" href="https://image.anheyu.com/" title="安知鱼图床"><img class="back-menu-item-icon" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://image.anheyu.com/favicon.ico" alt="安知鱼图床"/><span class="back-menu-item-text">安知鱼图床</span></a></div></div></div></div><a id="site-name" href="/" accesskey="h"><div class="title">Zeno Qin的个人博客</div><i class="anzhiyufont anzhiyu-icon-house-chimney"></i></a></span><div class="mask-name-container"><div id="name-container"><a id="page-name" href="javascript:anzhiyu.scrollToDest(0, 500)">PAGE_NAME</a></div></div><div id="menus"></div><div id="nav-right"><div class="nav-button" id="randomPost_button"><a class="site-page" onclick="toRandomPost()" title="随机前往一个文章" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-dice"></i></a></div><div class="nav-button" id="search-button"><a class="site-page social-icon search" href="javascript:void(0);" title="搜索🔍" accesskey="s"><i class="anzhiyufont anzhiyu-icon-magnifying-glass"></i><span> 搜索</span></a></div><input id="center-console" type="checkbox"/><label class="widget" for="center-console" title="中控台" onclick="anzhiyu.switchConsole();"><i class="left"></i><i class="widget center"></i><i class="widget right"></i></label><div id="console"><div class="console-card-group-reward"><ul class="reward-all console-card"><li class="reward-item"><a href="https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-weichat.png" target="_blank"><img class="post-qr-code-img" alt="微信" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-weichat.png"/></a><div class="post-qr-code-desc">微信</div></li><li class="reward-item"><a href="https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-alipay.png" target="_blank"><img class="post-qr-code-img" alt="支付宝" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="https://npm.elemecdn.com/anzhiyu-blog@1.1.6/img/post/common/qrcode-alipay.png"/></a><div class="post-qr-code-desc">支付宝</div></li></ul></div><div class="console-card-group"><div class="console-card-group-left"><div class="console-card" id="card-newest-comments"><div class="card-content"><div class="author-content-item-tips">互动</div><span class="author-content-item-title"> 最新评论</span></div><div class="aside-list"><span>正在加载中...</span></div></div></div><div class="console-card-group-right"><div class="console-card tags"><div class="card-content"><div class="author-content-item-tips">兴趣点</div><span class="author-content-item-title">寻找你感兴趣的领域</span><div class="card-tags"><div class="item-headline"></div><div class="card-tag-cloud"><a href="/tags/AI/" style="font-size: 1.05rem;">AI<sup>5</sup></a><a href="/tags/ASP-NET/" style="font-size: 1.05rem;">ASP.NET<sup>1</sup></a><a href="/tags/Agent/" style="font-size: 1.05rem;">Agent<sup>1</sup></a><a href="/tags/C/" style="font-size: 1.05rem;">C#<sup>4</sup></a><a href="/tags/C/" style="font-size: 1.05rem;">C++<sup>5</sup></a><a href="/tags/Claude-Code/" style="font-size: 1.05rem;">Claude Code<sup>1</sup></a><a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 1.05rem;">C语言<sup>1</sup></a><a href="/tags/ESP32/" style="font-size: 1.05rem;">ESP32<sup>1</sup></a><a href="/tags/FPS/" style="font-size: 1.05rem;">FPS<sup>1</sup></a><a href="/tags/HTML/" style="font-size: 1.05rem;">HTML<sup>1</sup></a><a href="/tags/MFC/" style="font-size: 1.05rem;">MFC<sup>1</sup></a><a href="/tags/PE/" style="font-size: 1.05rem;">PE<sup>1</sup></a><a href="/tags/QT/" style="font-size: 1.05rem;">QT<sup>1</sup></a><a href="/tags/Skills/" style="font-size: 1.05rem;">Skills<sup>1</sup></a><a href="/tags/WPF/" style="font-size: 1.05rem;">WPF<sup>3</sup></a><a href="/tags/ai/" style="font-size: 1.05rem;">ai<sup>3</sup></a><a href="/tags/cmake/" style="font-size: 1.05rem;">cmake<sup>1</sup></a><a href="/tags/doxygen/" style="font-size: 1.05rem;">doxygen<sup>1</sup></a><a href="/tags/git/" style="font-size: 1.05rem;">git<sup>1</sup></a><a href="/tags/json/" style="font-size: 1.05rem;">json<sup>1</sup></a><a href="/tags/nas/" style="font-size: 1.05rem;">nas<sup>1</sup></a><a href="/tags/ppt/" style="font-size: 1.05rem;">ppt<sup>1</sup></a><a href="/tags/python/" style="font-size: 1.05rem;">python<sup>1</sup></a><a href="/tags/slidev/" style="font-size: 1.05rem;">slidev<sup>1</sup></a><a href="/tags/xml/" style="font-size: 1.05rem;">xml<sup>1</sup></a><a href="/tags/yaml/" style="font-size: 1.05rem;">yaml<sup>1</sup></a><a href="/tags/%E4%BB%A3%E7%A0%81%E8%A7%84%E8%8C%83/" style="font-size: 1.05rem;">代码规范<sup>1</sup></a><a href="/tags/%E5%86%85%E6%A0%B8/" style="font-size: 1.05rem;">内核<sup>3</sup></a><a href="/tags/%E5%86%85%E6%A0%B8%E7%9B%B8%E5%85%B3/" style="font-size: 1.05rem;">内核相关<sup>5</sup></a><a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 1.05rem;">前端<sup>1</sup></a><a href="/tags/%E5%90%8E%E7%AB%AF/" style="font-size: 1.05rem;">后端<sup>1</sup></a><a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 1.05rem;">多线程<sup>1</sup></a><a href="/tags/%E5%BC%80%E5%8F%91/" style="font-size: 1.05rem;">开发<sup>4</sup></a><a href="/tags/%E6%8A%80%E6%9C%AF/" style="font-size: 1.05rem;">技术<sup>5</sup></a><a href="/tags/%E7%94%9F%E6%B4%BB/" style="font-size: 1.05rem;">生活<sup>3</sup></a><a href="/tags/%E7%BD%91%E7%BB%9C/" style="font-size: 1.05rem;">网络<sup>3</sup></a><a href="/tags/%E8%AE%BE%E8%AE%A1/" style="font-size: 1.05rem;">设计<sup>1</sup></a><a href="/tags/%E8%B0%83%E8%AF%95/" style="font-size: 1.05rem;">调试<sup>3</sup></a><a href="/tags/%E9%80%86%E5%90%91/" style="font-size: 1.05rem;">逆向<sup>6</sup></a><a href="/tags/%E9%AD%94%E6%B3%95/" style="font-size: 1.05rem;">魔法<sup>1</sup></a></div></div><hr/></div></div><div class="console-card history"><div class="item-headline"><i class="anzhiyufont anzhiyu-icon-box-archiv"></i><span>文章</span></div><div class="card-archives"><div class="item-headline"><i class="anzhiyufont anzhiyu-icon-archive"></i><span>归档</span><a class="card-more-btn" href="/archives/" title="查看更多">
+    <i class="anzhiyufont anzhiyu-icon-angle-right"></i></a></div><ul class="card-archive-list"><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2026/11/"><span class="card-archive-list-date">十一月 2026</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">4</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2026/10/"><span class="card-archive-list-date">十月 2026</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">3</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2026/09/"><span class="card-archive-list-date">九月 2026</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">3</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2025/09/"><span class="card-archive-list-date">九月 2025</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">1</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2025/02/"><span class="card-archive-list-date">二月 2025</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">2</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2024/12/"><span class="card-archive-list-date">十二月 2024</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">2</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2024/11/"><span class="card-archive-list-date">十一月 2024</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">3</span><span>篇</span></div></a></li><li class="card-archive-list-item"><a class="card-archive-list-link" href="/archives/2024/09/"><span class="card-archive-list-date">九月 2024</span><div class="card-archive-list-count-group"><span class="card-archive-list-count">2</span><span>篇</span></div></a></li></ul></div><hr/></div></div></div><div class="button-group"><div class="console-btn-item"><a class="darkmode_switchbutton" title="显示模式切换" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-moon"></i></a></div><div class="console-btn-item" id="consoleHideAside" onclick="anzhiyu.hideAsideBtn()" title="边栏显示控制"><a class="asideSwitch"><i class="anzhiyufont anzhiyu-icon-arrows-left-right"></i></a></div><div class="console-btn-item" id="consoleMusic" onclick="anzhiyu.musicToggle()" title="音乐开关"><a class="music-switch"><i class="anzhiyufont anzhiyu-icon-music"></i></a></div></div><div class="console-mask" onclick="anzhiyu.hideConsole()" href="javascript:void(0);"></div></div><div class="nav-button" id="nav-totop"><a class="totopbtn" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-arrow-up"></i><span id="percent" onclick="anzhiyu.scrollToDest(0,500)">0</span></a></div><div id="toggle-menu"><a class="site-page" href="javascript:void(0);" title="切换"><i class="anzhiyufont anzhiyu-icon-bars"></i></a></div></div></div></nav><div id="post-info"><div id="post-firstinfo"><div class="meta-firstline"><a class="post-meta-original">原创</a><span class="post-meta-categories"><span class="post-meta-separator"></span><i class="anzhiyufont anzhiyu-icon-inbox post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url">技术</a></span><span class="article-meta tags"><a class="article-meta__tags" href="/tags/%E8%B0%83%E8%AF%95/" tabindex="-1" itemprop="url"> <span> <i class="anzhiyufont anzhiyu-icon-hashtag"></i>调试</span></a></span></div></div><h1 class="post-title" itemprop="name headline">dump分析</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="anzhiyufont anzhiyu-icon-calendar-days post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" itemprop="dateCreated datePublished" datetime="2023-11-24T02:49:02.204Z" title="发表于 2023-11-24 10:49:02">2023-11-24</time><span class="post-meta-separator"></span><i class="anzhiyufont anzhiyu-icon-history post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" itemprop="dateCreated datePublished" datetime="2026-09-09T09:30:09.081Z" title="更新于 2026-09-09 17:30:09">2026-09-09</time></span></div><div class="meta-secondline"><span class="post-meta-separator"></span><span class="post-meta-pv-cv" id="" data-flag-title="dump分析"><i class="anzhiyufont anzhiyu-icon-fw-eye post-meta-icon"></i><span class="post-meta-label" title="阅读量">阅读量:</span><span id="busuanzi_value_page_pv"><i class="anzhiyufont anzhiyu-icon-spinner anzhiyu-spin"></i></span></span><span class="post-meta-separator">       </span><span class="post-meta-position" title="作者IP属地为新加坡"><i class="anzhiyufont anzhiyu-icon-location-dot"></i>新加坡</span></div></div></div><section class="main-hero-waves-area waves-area"><svg class="waves-svg" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z"></path></defs><g class="parallax"><use href="#gentle-wave" x="48" y="0"></use><use href="#gentle-wave" x="48" y="3"></use><use href="#gentle-wave" x="48" y="5"></use><use href="#gentle-wave" x="48" y="7"></use></g></svg></section><div id="post-top-cover"><img class="nolazyload" id="post-top-bg" src=""></div></header><main id="blog-container"><div class="layout" id="content-inner"><div id="post"><article class="post-content" id="article-container" itemscope itemtype="https://che77a38.github.io/posts/dump%E5%88%86%E6%9E%90/"><header><a class="post-meta-categories" href="/categories/%E6%8A%80%E6%9C%AF/" itemprop="url">技术</a><a href="/tags/%E8%B0%83%E8%AF%95/" tabindex="-1" itemprop="url">调试</a><h1 id="CrawlerTitle" itemprop="name headline">dump分析</h1><span itemprop="author" itemscope itemtype="http://schema.org/Person">Zeno Qin</span><time itemprop="dateCreated datePublished" datetime="2023-11-24T02:49:02.204Z" title="发表于 2023-11-24 10:49:02">2023-11-24</time><time itemprop="dateCreated datePublished" datetime="2026-09-09T09:30:09.081Z" title="更新于 2026-09-09 17:30:09">2026-09-09</time></header><p>此处记录一些dump分析相关操作</p>
+<span id="more"></span>
+
+<h1 id="Windows上程序Dump文件分析"><a href="#Windows上程序Dump文件分析" class="headerlink" title="Windows上程序Dump文件分析"></a>Windows上程序Dump文件分析</h1><p>Dump 分析核心是<strong>先定位异常类型，再从基础信息到深度根因逐层拆解</strong>，核心工具为 WinDbg Preview（微软官方推荐新版），辅助工具为 Sysinternals 套件、DebugDiag</p>
+<table>
+<thead>
+<tr>
+<th>Dump 类型</th>
+<th>适用场景</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>完整用户态 Dump（Full Dump）</td>
+<td>内存泄漏、碎片、死锁、复杂崩溃分析</td>
+<td>包含进程完整内存、堆、线程、模块信息，体积大，是内存问题分析的唯一选择</td>
+</tr>
+<tr>
+<td>小内存转储（Minidump）</td>
+<td>常规崩溃快速定位</td>
+<td>仅包含异常线程、调用栈、基础模块信息，体积小，无法分析内存 &#x2F; 堆问题</td>
+</tr>
+<tr>
+<td>内核完整转储</td>
+<td>系统蓝屏、驱动崩溃、内核池碎片</td>
+<td>包含系统内核完整内存，需系统崩溃时自动生成或手动抓取</td>
+</tr>
+</tbody></table>
+<h2 id="最新的Windbg安装"><a href="#最新的Windbg安装" class="headerlink" title="最新的Windbg安装"></a>最新的Windbg安装</h2><p>从微软商店下载的WinDbg，有漂亮的图形界面、菜单、点击按钮，还有 “调用栈”、“线程”、“内存” 等可视化窗口</p>
+<p><a target="_blank" rel="noopener" href="https://learn.microsoft.com/zh-cn/windows-hardware/drivers/debugger/">访问微软官方 WinDbg 安装页面</a>,找到 “直接安装 WinDbg” 部分，下载<strong>windbg.appinstaller</strong>文件</p>
+<p>或直接下载最新版本的 msixbundle 包（提取自 appinstaller 文件）</p>
+<p><strong>过 <code>windbg.appinstaller</code> 安装的是 UWP 版 WinDbg Preview，它</strong>不含 gflags.exe**，且依赖微软商店 &#x2F; 联网下载依赖 <strong>。要拿到</strong>离线安装、必带 gflags.exe** 的版本，必须走 <strong>Windows SDK 独立安装 Debugging Tools for Windows</strong> 路线</p>
+<p><a target="_blank" rel="noopener" href="https://developer.microsoft.com/zh-cn/windows/downloads/windows-sdk/">访问微软官方 SDK 页</a>  这里面包含windbg和[Global Flags工具](#Global Flags)</p>
+<p>这个windows SDK的安装过程也是要联网的,如果想离线下载,直接找一台电脑将<code>Windows Kits\10\Debuggers</code>目录拷贝到目标机器使用!</p>
+<h2 id="生成转储文件"><a href="#生成转储文件" class="headerlink" title="生成转储文件"></a>生成转储文件</h2><p>任务管理器：右键进程→创建转储文件（自动生成完整 Dump，仅适用于当前运行的进程）</p>
+<p>Procdump（Sysinternals，线上环境首选）</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 抓取进程完整内存Dump，核心参数-ma必须携带，否则无堆内存数据</span></span><br><span class="line">procdump -ma &lt;进程PID/进程名&gt; &lt;输出路径\xxx.dmp&gt;</span><br><span class="line"><span class="comment"># 进程崩溃时自动抓取Dump,捕获所有未处理异常</span></span><br><span class="line">procdump -ma -e &lt;进程PID&gt; &lt;输出路径\xxx.dmp&gt;</span><br><span class="line"></span><br><span class="line"><span class="comment"># 当进程 CPU&gt;70% 时连续间隔超过 5s ，自动抓两个dump</span></span><br><span class="line">procdump 20548 -ma -c 70 -s 5 -n 2 -o D:\testdump\</span><br><span class="line"><span class="comment">#20548 -&gt; 进程ID</span></span><br><span class="line"><span class="comment">#-ma -&gt; FullDump，为了减少痛苦，必须用这个</span></span><br><span class="line"><span class="comment">#-c 70 -&gt; CPU &gt;70% 时开始抓取，你可以设置 大一点。</span></span><br><span class="line"><span class="comment">#-s 5 -&gt; 连续超过 5s 时</span></span><br><span class="line"><span class="comment">#-n 2 -&gt; 总计生成2个dump</span></span><br><span class="line"><span class="comment">#-o xx -&gt; dump保存地</span></span><br><span class="line"></span><br><span class="line">procdump 20548 -ma -h -o D:\testdump\</span><br><span class="line"><span class="comment">#当窗体5s内都没有响应，自动产生dump文件。</span></span><br><span class="line"></span><br><span class="line">procdump -ma -i D:\testdump</span><br><span class="line"><span class="comment">#这个是将 procdump 注册到 AEDebug 中，当程序崩溃时自动产生dump文件。</span></span><br><span class="line"><span class="comment">#也可以借助 Windows Error Reporting 机制生成</span></span><br><span class="line"></span><br><span class="line">procdump 20548 -m 4096 -ma -o D:\testdump\</span><br><span class="line"><span class="comment">#当程序内存超过 4G 的时候自动生成 dump</span></span><br><span class="line"></span><br><span class="line">procdump 20860 -e 1 -f OutOfMemoryException -ma -o D:\testdump\</span><br><span class="line"><span class="comment">#程序中一旦抛出了 OutOfMemoryException 异常，自动生成dump。</span></span><br><span class="line"><span class="comment">#-e 1：在进程发生第一次未处理的异常时生成转储。</span></span><br><span class="line"><span class="comment">#-f OutOfMemoryException：将捕获的异常类型限定为“内存不足异常”，与您日志中的错误完全匹配。</span></span><br></pre></td></tr></table></figure>
+
+<p>WinDbg：附加进程后，执行<code>.dump /ma &lt;路径\xxx.dmp&gt;</code>生成完整 Dump</p>
+<h2 id="PDB文件详解"><a href="#PDB文件详解" class="headerlink" title="PDB文件详解"></a>PDB文件详解</h2><p>PDB（Program Database，程序数据库）是微软开发的一种文件格式，用于存储程序的<strong>调试信息</strong>，通常与编译生成的 EXE、DLL 等二进制文件配套出现。</p>
+<blockquote>
+<p>即使源代码完全未修改，重新编译生成的 PDB 也可能不同,可以默认认为每次编译的 PDB 都是不同</p>
+</blockquote>
+<h3 id="PDB-文件包含的核心信息"><a href="#PDB-文件包含的核心信息" class="headerlink" title="PDB 文件包含的核心信息"></a>PDB 文件包含的核心信息</h3><ul>
+<li><strong>符号信息</strong>：函数名、变量名、类名等，帮助调试器将二进制地址映射到可读的代码标识</li>
+<li><strong>行号信息</strong>：二进制指令与源代码行号的对应关系，支持源码级调试（如设置断点、单步执行）</li>
+<li><strong>类型信息</strong>：结构体、类、枚举等数据类型的定义，用于调试时查看变量的具体结构</li>
+<li><strong>全局 &#x2F; 静态变量信息</strong>：记录这些变量的地址和类型</li>
+</ul>
+<h3 id="PDB-的主要作用"><a href="#PDB-的主要作用" class="headerlink" title="PDB 的主要作用"></a>PDB 的主要作用</h3><ul>
+<li><strong>调试程序</strong>：在 Visual Studio 等工具中，没有 PDB 就无法进行源码级调试，只能看到汇编代码</li>
+<li><strong>崩溃分析</strong>：通过 PDB 可以将崩溃时的 “调用堆栈” 转换为具体的函数名和行号，快速定位问题</li>
+<li><strong>性能分析</strong>：性能分析工具（如 Visual Studio Profiler）需要 PDB 来将性能数据关联到具体函数</li>
+</ul>
+<h3 id="PDB与生成EXE-DLL的匹配机制"><a href="#PDB与生成EXE-DLL的匹配机制" class="headerlink" title="PDB与生成EXE&#x2F;DLL的匹配机制"></a>PDB与生成EXE&#x2F;DLL的匹配机制</h3><p>调试器通过以下方式验证 PDB 是否与二进制文件匹配：</p>
+<ul>
+<li>检查 PDB 中的 GUID 是否与 EXE&#x2F;DLL 头中的 GUID 一致；</li>
+<li>检查时间戳是否匹配</li>
+</ul>
+<p>若不匹配，调试器会拒绝加载 PDB，或提示 “符号不匹配”</p>
+<h3 id="PDB文件生成"><a href="#PDB文件生成" class="headerlink" title="PDB文件生成"></a>PDB文件生成</h3><p><strong>默认情况下，会包含</strong>，但具体取决于<strong>编译配置</strong>（Debug&#x2F;Release）和项目设置：</p>
+<ul>
+<li><strong>Debug 配置</strong>：默认一定会生成 PDB，且包含完整的调试信息（行号、变量名等），因为 Debug 模式的核心目的就是调试</li>
+<li><strong>Release 配置</strong>：默认也会生成 PDB，但调试信息可能相对精简（取决于编译器设置）。很多开发者误以为 Release 不生成 PDB，其实 VS 默认是开启的，仅在手动关闭 “生成调试信息” 选项时才会跳过</li>
+</ul>
+<h3 id="常见默认路径"><a href="#常见默认路径" class="headerlink" title="常见默认路径"></a>常见默认路径</h3><p><strong>C#&#x2F;<a target="_blank" rel="noopener" href="https://vb.net/">VB.NET</a>项目</strong>：</p>
+<p>解决方案根目录 → <code>bin</code> → <code>Debug</code>或<code>Release</code>文件夹（如 <code>MyProject\bin\Debug\MyProject.pdb</code>）。</p>
+<p><strong>C++ 项目</strong>：</p>
+<p>解决方案根目录 → <code>Debug</code>或<code>Release</code>文件夹（如 <code>MyProject\Debug\MyProject.pdb</code>）；若为子项目，可能在子项目目录下的<code>Debug</code>&#x2F;<code>Release</code>中</p>
+<p>若找不到，可通过项目属性查看：</p>
+<ul>
+<li><strong>C# 项目</strong>：<code>右键项目 → 属性 → 生成 → 输出路径</code>（此处显示的目录即为 PDB 所在位置）。</li>
+<li><strong>C++ 项目</strong>：<code>右键项目 → 属性 → 链接器 → 调试 → 生成调试信息</code>（确认开启），同时查看 “常规”→“输出文件” 路径，PDB 通常与输出文件同目录。</li>
+</ul>
+<h2 id="分析环境搭建"><a href="#分析环境搭建" class="headerlink" title="分析环境搭建"></a>分析环境搭建</h2><table>
+<thead>
+<tr>
+<th>特性</th>
+<th>Default Symbol Path（默认符号路径）</th>
+<th>Default Source Path（默认源路径）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>核心作用</strong></td>
+<td>定位<strong>PDB 文件</strong>（程序数据库）</td>
+<td>定位<strong>源代码文件</strong>（.c&#x2F;.cpp&#x2F;.cs 等）</td>
+</tr>
+<tr>
+<td><strong>关联文件</strong></td>
+<td>.pdb 文件</td>
+<td>.c&#x2F;.cpp&#x2F;.cs&#x2F;.h 等源码文件</td>
+</tr>
+<tr>
+<td><strong>核心功能</strong></td>
+<td>将内存地址 ↔ 函数名 &#x2F; 行号 &#x2F; 类型信息映射</td>
+<td>基于 PDB 的行号信息，找到实际源码文件</td>
+</tr>
+<tr>
+<td><strong>无此路径的后果</strong></td>
+<td>只能看到内存地址，无法解析函数名 &#x2F; 行号</td>
+<td>能看到函数名 + 行号，但无法显示源码</td>
+</tr>
+<tr>
+<td><strong>典型配置示例</strong></td>
+<td><code>srv*D:\Symbols*https://msdl.microsoft.com/download/symbols</code></td>
+<td><code>D:\TestApp\src;D:\CommonLib\src</code></td>
+</tr>
+</tbody></table>
+<p>可视化配置符号路径</p>
+<p>符号文件（<code>.pdb</code>）就是 WinDbg 的「翻译字典」：它能把内存里的十六进制地址，翻译成你能看懂的函数名、代码行号，没有它，所有分析都是无效的。</p>
+<ol>
+<li>点击 WinDbg 左上角的<strong>文件（File）</strong> 按钮</li>
+<li>左侧菜单找到<strong>设置（Settings）</strong>，点击进入调试设置界面</li>
+<li>在设置页找到<strong>Debugging settings（调试设置）</strong>，往下滑动找到<code>Symbol path（符号路径）</code>输入框</li>
+<li>按以下格式填写，分两部分（微软官方符号 + 你自己的程序 PDB 路径）：</li>
+</ol>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">srv*C:\Symbols*https://msdl.microsoft.com/download/symbols;D:\你的程序PDB所在文件夹路径</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>前半段<code>srv*C:\Symbols*https://msdl.microsoft.com/download/symbols</code>是固定写法：</p>
+<ul>
+<li><code>srv</code>：告诉 WinDbg 从符号服务器下载文件</li>
+<li><code>C:\Symbols</code>：本地缓存文件夹（WinDbg 会自动创建，不用手动新建），下载过的系统符号会存在这里，下次不用重复下载</li>
+<li>后面的链接是微软官方的符号服务器，提供所有 Windows 系统 dll&#x2F;exe 的符号文件</li>
+</ul>
+<p>分号<code>;</code>后面，替换成你自己的程序 PDB 文件夹路径（比如你的程序编译后，PDB 和 exe 在同一个文件夹<code>D:\TestApp\bin\x64\Release</code>，就填这个路径）</p>
+<p>完整例子:  (本地缓存文件改到D盘)</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">srv*D:\Symbols*https://msdl.microsoft.com/download/symbols;D:\TestApp\bin\x64\Release</span><br></pre></td></tr></table></figure>
+
+<p><strong>将 PDB 与二进制文件放在同一目录</strong></p>
+<p>最简单的方式：将所有 EXE、DLL 和对应的 PDB 复制到同一个文件夹，WinDbg 会自动在该目录下查找匹配的 PDB。</p>
+<p>验证符号是否加载成功: windbg中执行<code>lmv</code>命令,会列出所有加载的模块,若符号加载成功,会在模块信息中看到<code>Symbol file: ...\YourProject.pdb</code></p>
+</blockquote>
+<ol start="5">
+<li>（可选）往下找到<code>Source path（源码路径）</code>，填写你程序的源码文件夹路径，配置后调试时能直接跳转到崩溃的代码行</li>
+<li>点击右下角<strong>保存（Save）</strong>，关闭设置窗口，全局配置就完成了。</li>
+</ol>
+<h3 id="命令行中配置源码路径与符号路径"><a href="#命令行中配置源码路径与符号路径" class="headerlink" title="命令行中配置源码路径与符号路径"></a>命令行中配置源码路径与符号路径</h3><p>下面命令仅对当前 WinDbg 会话生效；</p>
+<p>若要永久生效，需在 WinDbg「文件」→「符号文件路径」&#x2F;「源文件路径」中设置，或修改 WinDbg 配置文件。</p>
+<p><strong>符号路径命令</strong>：<code>.sympath</code>（覆盖）、<code>.sympath+</code>（追加），设置后需<code>.reload</code>生效；</p>
+<p><strong>源码路径命令</strong>：<code>.srcpath</code>（覆盖）、<code>.srcpath+</code>（追加），路径不匹配时用<code>.srcfix</code>映射；</p>
+<blockquote>
+<p>p.s. <strong>路径含空格</strong>：需用引号包裹</p>
+</blockquote>
+<p><strong>符号路径相关</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line">//覆盖式设置符号路径（替换原有所有路径）</span><br><span class="line">// 示例：设置你的符号路径（微软服务器缓存+本地PDB目录）</span><br><span class="line">.sympath srv*D:\Symbols*https://msdl.microsoft.com/download/symbols;D:\TestApp\bin\x64\Release</span><br><span class="line"></span><br><span class="line">//追加式添加符号路径（保留原有，新增路径）</span><br><span class="line">// 示例：在原有路径基础上，添加另一个本地PDB目录</span><br><span class="line">.sympath+ D:\TestApp\Libs\Release</span><br><span class="line"></span><br><span class="line">//查看当前符号路径</span><br><span class="line">.sympath  // 简洁输出</span><br><span class="line">// 或</span><br><span class="line">.lsympath  // 详细输出（显示每个路径的状态）</span><br><span class="line"></span><br><span class="line">//重置符号路径为默认</span><br><span class="line">//作用：恢复到 WinDbg 默认符号路径（通常为空或系统默认）</span><br><span class="line">.sympath .</span><br><span class="line"></span><br><span class="line">//关键补充（设置后生效）</span><br><span class="line">//设置符号路径后，需执行 .reload 让 WinDbg 重新加载符号</span><br><span class="line">.reload  // 重新加载所有模块的符号</span><br><span class="line">// 或指定模块重新加载（更高效）</span><br><span class="line">.reload MyApp.exe</span><br><span class="line"></span><br><span class="line">lm v//详细列出所有模块的符号状态</span><br><span class="line">// 或更简洁的筛选版：</span><br><span class="line">lm m *你的DLL名称*  // 替换成你的自定义DLL名，比如 lm m MyProject*.dll</span><br></pre></td></tr></table></figure>
+
+<p><code>lm v</code><strong>指标判断</strong></p>
+<table>
+<thead>
+<tr>
+<th>符号状态</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>PDB symbols</code></td>
+<td>✅ 自定义 DLL 符号加载成功</td>
+</tr>
+<tr>
+<td><code>Public symbols</code></td>
+<td>❌ 仅加载了公共符号（无调试信息）</td>
+</tr>
+<tr>
+<td><code>No symbols loaded</code></td>
+<td>❌ 完全没加载符号</td>
+</tr>
+<tr>
+<td><code>Deferred</code></td>
+<td>❌ 延迟加载（未实际加载）</td>
+</tr>
+</tbody></table>
+<p><strong>源码路径相关</strong></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line">//直接设置新的源码路径，清空原有路径。</span><br><span class="line">// 示例：设置单个源码目录</span><br><span class="line">.srcpath D:\TestApp\src</span><br><span class="line">// 示例：设置多个源码目录（分号分隔）</span><br><span class="line">.srcpath D:\TestApp\src;D:\TestApp\Common\src;D:\ThirdParty\Lib\src</span><br><span class="line"></span><br><span class="line">//追加式添加源码路径</span><br><span class="line">//作用：保留原有路径，新增源码目录。</span><br><span class="line">// 示例：追加一个新的源码目录</span><br><span class="line">.srcpath+ D:\TestApp\ModuleA\src</span><br><span class="line"></span><br><span class="line">// 查看当前源码路径</span><br><span class="line">.srcpath  // 简洁输出</span><br><span class="line">// 或</span><br><span class="line">.lsrcpath  // 详细输出</span><br><span class="line"></span><br><span class="line">//重置源码路径为默认</span><br><span class="line">.srcpath .</span><br><span class="line"></span><br><span class="line">//解决 “PDB 中源码路径与本地不一致” 的问题</span><br><span class="line">//PDB 中记录的是编译时的源码路径（比如编译机上的C:\Build\TestApp\src），若本地源码路径不同（如D:\TestApp\src），WinDbg 会找不到源码，需用 .srcfix 映射路径</span><br><span class="line">// 自动将PDB中的源码路径映射到本地指定目录</span><br><span class="line">.srcfix D:\TestApp\src</span><br><span class="line">// 手动映射（精准匹配）：将编译时的路径映射到本地路径</span><br><span class="line">.srcpath+ C:\Build\TestApp\src=D:\TestApp\src</span><br></pre></td></tr></table></figure>
+
+<h2 id="加载dump与符号步骤"><a href="#加载dump与符号步骤" class="headerlink" title="加载dump与符号步骤"></a>加载dump与符号步骤</h2><ol>
+<li><p>加载 Dump 文件</p>
+</li>
+<li><p>开启符号加载详细日志 <code>!sym noisy</code></p>
+<p>执行后输出<code>noisy mode - symbol prompts on</code>，就是开启成功。作用是让 WinDbg 告诉你，它去哪里找符号、有没有找到、哪里出错了。</p>
+</li>
+<li><p><a href="#%E5%91%BD%E4%BB%A4%E8%A1%8C%E4%B8%AD%E9%85%8D%E7%BD%AE%E6%BA%90%E7%A0%81%E8%B7%AF%E5%BE%84%E4%B8%8E%E7%AC%A6%E5%8F%B7%E8%B7%AF%E5%BE%84">加载需要的符号与源码</a></p>
+</li>
+<li><p>强制重载所有符号  <code>.reload /f</code></p>
+<p><code>/f</code>是 force 强制的意思，让 WinDbg 重新加载所有模块的符号文件</p>
+</li>
+<li><p>最终验证符号状态  <code>lm</code></p>
+<p>执行后会列出所有加载的模块（exe、dll），看模块前面的标记：</p>
+<ul>
+<li>带<code>M</code>：微软官方符号加载成功</li>
+<li>带<code>P</code>：你的程序私有 PDB 加载成功（完美匹配）</li>
+<li>无任何标记：符号加载失败，需要排查路径、PDB 版本、程序位数（32 位 Dump 必须用 32 位 WinDbg，64 位同理）</li>
+</ul>
+</li>
+</ol>
+<h2 id="完整-Dump-分析全流程"><a href="#完整-Dump-分析全流程" class="headerlink" title="完整 Dump 分析全流程"></a>完整 Dump 分析全流程</h2><h3 id="程序崩溃闪退异常退出的分析流程"><a href="#程序崩溃闪退异常退出的分析流程" class="headerlink" title="程序崩溃闪退异常退出的分析流程"></a>程序崩溃闪退异常退出的分析流程</h3><p>程序崩溃、闪退、异常退出的分析流程</p>
+<p>一键自动分析，定位崩溃根因: <code>!analyze -v</code></p>
+<p>这是 WinDbg 最强大的命令，会自动解析 Dump 里的异常，输出完整的崩溃报告，你只需要关注 4 个核心部分</p>
+<ul>
+<li><p><strong>异常代码（ExceptionCode）</strong>：直接告诉你崩溃的类型</p>
+<table>
+<thead>
+<tr>
+<th>常见异常代码</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0xC0000005</td>
+<td>内存访问违例（最常见，空指针、数组越界、写只读内存）</td>
+</tr>
+<tr>
+<td>0xC0000017</td>
+<td>内存不足，分配内存失败</td>
+</tr>
+<tr>
+<td>0xC00000FD</td>
+<td>栈溢出（无限递归、超大局部变量）</td>
+</tr>
+<tr>
+<td>0x80000003</td>
+<td>断点触发，程序里有调试断点</td>
+</tr>
+</tbody></table>
+</li>
+<li><p><strong>调用栈（STACK_TEXT）</strong>：崩溃的核心线索</p>
+<p>这里会从下往上列出函数调用的完整顺序，<strong>最顶部的就是崩溃时正在执行的函数</strong>。</p>
+<p>示例：<code>00 00000000</code>00000000 00007ff6<code>12345678 TestApp!MyFunction+0x23</code></p>
+<p>翻译：崩溃在<code>TestApp.exe</code>的<code>MyFunction</code>函数里，偏移 0x23 的位置。</p>
+</li>
+<li><p><strong>故障指令（FAULTING_IP）</strong>：崩溃时 CPU 执行的指令地址，对应具体的函数</p>
+</li>
+<li><p><strong>BUGCHECK_STR</strong>：如果是系统蓝屏的内核 Dump，这里会显示蓝屏类型；用户态程序崩溃一般显示<code>APPLICATION_FAULT</code></p>
+</li>
+</ul>
+<blockquote>
+<p>补充分析,确认完整执行流</p>
+<ol>
+<li>查看当前崩溃线程的详细调用栈（带参数） <code>kp</code></li>
+<li>查看所有线程的调用栈，排查是否是其他线程触发的崩溃   <code>~*kp</code></li>
+<li>查看当前函数的局部变量，定位空指针 &#x2F; 变量异常   <code>dv</code></li>
+<li>查看 CPU 寄存器状态，确认异常地址   <code>r</code></li>
+</ol>
+</blockquote>
+<h3 id="内存碎片、内存泄漏、内存不足的分析流程"><a href="#内存碎片、内存泄漏、内存不足的分析流程" class="headerlink" title="内存碎片、内存泄漏、内存不足的分析流程"></a>内存碎片、内存泄漏、内存不足的分析流程</h3><p>必须用<code>procdump -ma</code>抓取的完整 Full Dump，否则没有堆内存数据，无法分析</p>
+<p><strong>确认是不是内存碎片问题</strong>   <code>!address -summary</code></p>
+<ul>
+<li><p><code>Total Size</code>：进程总空闲内存大小</p>
+</li>
+<li><p><code>Largest Region Size</code>：最大的连续空闲内存块大小</p>
+<p>✅ 碎片判定标准：<code>Total Size</code>很大，但 <code>Largest Region Size</code>远小于你程序要分配的内存大小，就是虚拟地址空间碎片</p>
+<p>示例：总空闲内存有 8GB，但最大的连续块只有 20MB，你要分配 30MB 的连续内存，就会报内存不足，这就是典型的碎片问题</p>
+</li>
+</ul>
+<p><strong>确认堆内存碎片严重程度</strong></p>
+<p><code>!heap -s</code></p>
+<p>这个命令会列出进程里所有的堆（每个进程至少有 1 个默认堆，可能有自定义堆），核心看每个堆的这几个指标：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>碎片判断逻辑</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Free Blocks</td>
+<td>空闲块数量，数量越多，碎片越严重</td>
+</tr>
+<tr>
+<td>Total Free Size</td>
+<td>堆内总空闲内存大小</td>
+</tr>
+<tr>
+<td>Max Free Block</td>
+<td>堆内最大的连续空闲块大小</td>
+</tr>
+<tr>
+<td>Heap Flags</td>
+<td>有没有<code>LFH</code>标记（低碎片堆，开启后碎片会大幅减少）</td>
+</tr>
+</tbody></table>
+<p>✅ 堆碎片判定标准：<code>Total Free Size</code>很大，但<code>Max Free Block</code>很小，<code>Free Blocks</code>数量达到几万 &#x2F; 几十万，就是<strong>堆内存碎片严重</strong>。</p>
+<h3 id="定位导致碎片的核心分配源"><a href="#定位导致碎片的核心分配源" class="headerlink" title="定位导致碎片的核心分配源"></a>定位导致碎片的核心分配源</h3><p>从<code>!heap -s</code>的结果里，复制碎片最严重的堆的句柄（第一列的十六进制数，比如<code>0000000000580000</code>）</p>
+<p>输入命令，查看这个堆的内存块分配统计：<code>!heap -stat -h 0000000000580000</code></p>
+<p>执行后会按占用大小排序，核心看<code>size</code>（内存块大小）、<code>blocks</code>（块数量）、<code>total</code>（总占用）。</p>
+<p>✅ 重点关注：<code>blocks</code>数量最多的<code>size</code>，比如 size&#x3D;128 字节，blocks 有 100 万个，这个就是导致碎片的高频分配内存块。</p>
+<h3 id="找到分配调用栈定位到具体代码"><a href="#找到分配调用栈定位到具体代码" class="headerlink" title="找到分配调用栈定位到具体代码"></a>找到分配调用栈定位到具体代码</h3><p>⚠️ 必须提前用 gflags 开启了堆栈回溯，否则看不到调用栈。</p>
+<p>输入命令，过滤出所有对应大小的内存块：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">!heap -flt s 128</span><br></pre></td></tr></table></figure>
+
+<p>把 128 换成上一步找到的高频分配 size，执行后会列出所有对应内存块的地址。</p>
+<p>随便选一个内存块地址，输入命令查看分配调用栈：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">!heap -p -a 000000000a5b23c0</span><br></pre></td></tr></table></figure>
+
+<p>把地址换成你复制的内存块地址，执行后看输出里的<strong>Stack Trace</strong>部分，就是分配这个内存块的完整函数调用顺序，从下往上看，就能找到你代码里的哪一行、哪个函数，在频繁分配内存导致碎片。</p>
+<h4 id="针对-NET程序的补充"><a href="#针对-NET程序的补充" class="headerlink" title="针对.NET程序的补充"></a>针对.NET程序的补充</h4><p>.NET 程序 85% 的内存碎片都来自大对象堆（LOH，大于 85000 字节的对象会分配在这里，默认不会被 GC 压缩），专门分析步骤如下：</p>
+<ul>
+<li>加载 .NET 调试扩展 SOS：<ul>
+<li>.NET Framework：<code>.loadby sos clr</code></li>
+<li>.NET Core&#x2F;.NET 5+：<code>.loadby sos coreclr</code></li>
+</ul>
+</li>
+<li>查看 GC 堆整体情况，重点看 LOH 占用：<ul>
+<li><code>!eeheap -gc</code></li>
+</ul>
+</li>
+<li>查看堆内所有空闲块，统计碎片程度：<ul>
+<li><code>!dumpheap -type Free</code></li>
+</ul>
+</li>
+<li>查看所有 LOH 大对象，定位频繁分配的对象：<ul>
+<li><code>!dumpheap -min 85000</code></li>
+</ul>
+</li>
+<li>查看固定对象（会阻止 GC 压缩，加剧碎片）：<ul>
+<li><code>!gchandles -type Pinned</code></li>
+</ul>
+</li>
+</ul>
+<h5 id="指令-eeheap-gc详解"><a href="#指令-eeheap-gc详解" class="headerlink" title="指令!eeheap -gc详解"></a>指令!eeheap -gc详解</h5><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line">DATAS = </span><br><span class="line">========================================</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">👇🏻 表明是单GC堆,64 位桌面程序默认单堆，服务器程序可能多堆</span></span><br><span class="line">Number of GC Heaps: 1</span><br><span class="line">----------------------------------------</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">👇🏻 代龄起始地址: 标注了 0/1/2 代对象在内存中的起始地址，仅用于调试定位对象</span></span><br><span class="line">generation 0 starts at 149bded7368</span><br><span class="line">generation 1 starts at 149bda11000</span><br><span class="line">generation 2 starts at 14980001000</span><br><span class="line">ephemeral segment allocation context: none</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">👇🏻 小对象堆（SOH）—— 核心使用区域</span></span><br><span class="line">Small object heap</span><br><span class="line">         segment            begin        allocated        committed allocated size        committed size       </span><br><span class="line">    014980000000     014980001000     0149895f7b20     014989627000 0x95f6b20 (157248288) 0x9627000 (157446144)</span><br><span class="line">    0149bda10000     0149bda11000     0149be4c9b48     0149be581000 0xab8b48 (11242312)   0xb71000 (11997184)  </span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">👇🏻 大对象堆（LOH）—— 碎片重灾区</span></span><br><span class="line">Large object heap starts at 14990001000</span><br><span class="line">         segment            begin        allocated        committed allocated size        committed size       </span><br><span class="line">    014990000000     014990001000     014993c01048     014993c02000 0x3c00048 (62914632)  0x3c02000 (62922752) </span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">👇🏻 固定对象堆（POH）</span></span><br><span class="line">Pinned object heap starts at 14998001000</span><br><span class="line">         segment            begin        allocated        committed allocated size        committed size       </span><br><span class="line">    014998000000     014998001000     0149980dd118     0149980de000 0xdc118 (901400)      0xde000 (909312)     </span><br><span class="line">------------------------------</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">👇🏻 汇总信息</span></span><br><span class="line">GC Allocated Heap Size:    Size: 0xdd8b7c8 (232306632) bytes.</span><br><span class="line">GC Committed Heap Size:    Size: 0xde78000 (233275392) bytes.</span><br></pre></td></tr></table></figure>
+
+<p>这是 .NET 程序 <strong>GC 托管堆</strong> 的内存使用报告，能清晰看到托管堆的分配、提交大小和各区域的碎片情况，程序当前托管堆<strong>碎片程度极低</strong>，内存使用健康</p>
+<blockquote>
+<ul>
+<li><strong>GC 堆</strong>：.NET 程序的内存由垃圾回收器（GC）管理，GC 将内存分为多个「堆段」和「代龄」，目的是高效回收无用对象、减少碎片；</li>
+<li><strong>代龄（generation）</strong>：GC 按对象存活时间分代，0 代是最新创建的临时对象，2 代是存活最久的老对象（如全局变量）</li>
+<li><strong>分配大小（allocated）</strong>：实际已分配给对象使用的内存；</li>
+<li><strong>提交大小（committed）</strong>：GC 向操作系统申请并已「锁定」的内存（即使未分配给对象，也无法被系统回收）</li>
+<li>提交大小 - 分配大小 &#x3D; 差值 : <strong>内存碎片重要评估指标</strong></li>
+<li><strong>碎片判断</strong>：<code>committed - allocated</code> 的差值越小，碎片越少（差值大说明有大量未使用但被锁定的内存，即碎片）</li>
+</ul>
+</blockquote>
+<h2 id="堆损坏导致内存资源不足排查场景"><a href="#堆损坏导致内存资源不足排查场景" class="headerlink" title="堆损坏导致内存资源不足排查场景"></a>堆损坏导致内存资源不足排查场景</h2><p><code>!heap -triage</code> 能「发现堆损坏的结果」，无法直接定位代码行</p>
+<blockquote>
+<p><strong>堆损坏的本质</strong>：你之前检测到的 LFH 堆元数据损坏（回指指针错误），相当于 “库存台账被篡改 &#x2F; 撕毁”，管理员（堆管理器）已经无法正确识别哪些内存块可用、哪些已释放；</p>
+<p><strong>后续内存操作失败</strong>：当程序后续调用<code>malloc/new/HeapAlloc</code>申请内存时，堆管理器查 “台账” 发现无法找到可用的内存块（因为台账坏了），此时它不会说 “台账坏了”，而是返回「内存分配失败」的错误码（比如<code>ERROR_NOT_ENOUGH_MEMORY</code>，对应 0x80070008）；</p>
+<p><strong>程序层面的误判</strong>：绝大多数程序的错误处理逻辑，会把「内存分配失败」直接解读为 “系统内存资源不足”，并将这个错误信息记录到全局异常日志中，而非识别出底层的堆损坏问题。</p>
+<p><strong>为什么直接用 <code>!heap -triage</code> 定位不到代码行？</strong></p>
+<p>你之前的操作是「堆损坏后才检测」，相当于 “案发现场已被破坏”：</p>
+<ol>
+<li><strong>延迟崩溃特性</strong>：堆损坏（比如第 50 行代码破坏 LFH 元数据）不会立即崩溃，程序可能继续运行，直到后续调用 <code>new/malloc</code> 申请内存时（比如第 500 行）才触发错误；</li>
+<li><strong>调用栈丢失</strong>：此时 WinDbg 看到的崩溃调用栈是「第 500 行申请内存」，而非真正导致堆损坏的「第 50 行」；</li>
+<li><strong>托管 &#x2F; 非托管隔离</strong>：WPF 是.NET 托管程序，<code>!heap</code> 只能分析原生堆（非托管），无法直接关联到 C# 代码，需要加载 SOS 扩展解析托管调用栈。</li>
+</ol>
+</blockquote>
+<p>确保wpf程序生成了PDB符号文件(Debug模式默认生成,Release模式需手动勾选「生成调试信息」)</p>
+<ul>
+<li><p><a href="#%E5%BC%80%E5%90%AFPageHeap%E6%93%8D%E4%BD%9C">启用 PageHeap（让错误 “即时崩溃”）</a></p>
+<p>以管理员身份打开命令提示符，执行</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">替换为你的WPF程序名（比如MyWpfApp.exe）</span></span><br><span class="line">gflags /i MyWpfApp.exe +hpa  </span><br></pre></td></tr></table></figure>
+
+<p><code>+hpa</code>：启用<strong>全页堆</strong>，让每个非托管堆分配占用独立内存页；一旦出现越界写 &#x2F; 释放后使用，程序会立即崩溃（而非延迟崩溃），且崩溃点就是「导致堆损坏的代码行」</p>
+</li>
+<li><p>用 WinDbg 启动 &#x2F; 附加 WPF 程序</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">方式1：直接启动程序（推荐，能捕获全程）</span></span><br><span class="line">windbg -g -G MyWpfApp.exe  </span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">方式2：附加已运行的程序</span></span><br><span class="line">windbg -pn MyWpfApp.exe  </span><br></pre></td></tr></table></figure>
+
+<p><code>-g</code>：忽略初始断点，直接运行程序；</p>
+<p><code>-G</code>：忽略退出断点，方便查看崩溃信息</p>
+</li>
+<li><p>加载 SOS 扩展（解析 C# 托管调用栈）</p>
+<p>WPF 是.NET 程序，需加载 SOS 扩展才能看到 C# 代码的调用栈：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"># .NET Framework（如4.8）</span><br><span class="line">.load sos  </span><br><span class="line"></span><br><span class="line"># .NET Core/.NET 5+（如.NET 6/7/8）</span><br><span class="line">.load sos.dll  </span><br></pre></td></tr></table></figure>
+</li>
+<li><p>复现问题，捕获崩溃现场</p>
+<p>触发导致堆损坏的场景（比如点击某个按钮）—— 此时程序会<strong>立即崩溃</strong>，WinDbg 会暂停并显示崩溃信息</p>
+</li>
+<li><p>定位具体代码行</p>
+<p>执行以下命令，逐层解析崩溃原因</p>
+</li>
+</ul>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_">#</span><span class="language-bash">查看原生调用栈（非托管）：</span></span><br><span class="line">k  // 简洁调用栈</span><br><span class="line">kb // 带参数的调用栈（更详细）</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">能看到崩溃的原生函数（比如 ntdll!RtlValidateHeap 或 msvcrt!malloc），确认是堆操作触发的崩溃。</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">查看托管调用栈（C# 代码）</span></span><br><span class="line">!clrstack -p  // 显示托管调用栈，-p带函数参数</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">此时会直接显示出崩溃的 C# 代码行，比如</span></span><br><span class="line">OS Thread Id: 0x1234 (0)</span><br><span class="line">Child SP       IP Call Site</span><br><span class="line">000000000018E800 00007ffd12345678 MyWpfApp.MainWindow.btnUseAgain_Click(System.Object, System.Windows.RoutedEventArgs) [C:\Projects\MyWpfApp\MainWindow.xaml.cs @ 89]</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">其中 @ 89 就是具体的代码行号</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">验证堆损坏的具体内存地址（可选）：</span></span><br><span class="line">!heap -x &lt;崩溃地址&gt;  // 查看崩溃地址所属的堆块</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">能确认该地址是之前!heap -triage检测到的损坏堆块，关联到具体的内存分配 / 释放操作</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="WFP中导致原因"><a href="#WFP中导致原因" class="headerlink" title="WFP中导致原因"></a>WFP中导致原因</h3><p>WPF 中导致 LFH 堆损坏（误报内存不足）的最高发场景</p>
+<ol>
+<li><p><strong>非托管资源释放后仍访问（Use-After-Free 高发场景）</strong></p>
+<p>WPF 中大量控件 &#x2F; API 依赖非托管资源（如<code>HwndSource</code>、<code>InteropBitmap</code>、Win32 API 调用），释放后未置空引用，后续代码仍访问，是最常见的堆损坏原因</p>
+</li>
+<li><p><strong>跨线程操作 WPF UI 对象（隐性堆损坏）</strong></p>
+<p>WPF UI 元素（如<code>Button</code>、<code>TextBox</code>）必须在 UI 线程访问，跨线程操作会导致 UI 对象的非托管句柄被异常释放 &#x2F; 复用，进而破坏堆结构</p>
+<p>原因: </p>
+<p>WPF UI 对象的非托管句柄（如 HWND）由 UI 线程管理，跨线程写入会导致：</p>
+<ol>
+<li>UI 线程可能正在释放该句柄对应的堆内存；</li>
+<li>后台线程同时往该内存写数据，造成「释放后使用」或「缓冲区越界」；</li>
+<li>最终触发 LFH 堆的回指指针错误。</li>
+</ol>
+</li>
+<li><p><strong>P&#x2F;Invoke 时缓冲区大小不匹配（缓冲区下溢 &#x2F; 溢出）</strong></p>
+<p>WPF 中调用 Win32 API（如系统对话框、注册表操作）时，若传入的缓冲区大小计算错误，会直接导致堆内存越界，破坏 LFH 元数据</p>
+</li>
+<li><p><strong>WeakReference 弱引用不当使用（访问已回收对象）</strong></p>
+<p>WPF 中用<code>WeakReference</code>管理大对象（如图片、控件）时，若未检查对象是否已被 GC 回收，强制转换后操作会触发「释放后使用」</p>
+</li>
+</ol>
+<h2 id="一些指令盘点"><a href="#一些指令盘点" class="headerlink" title="一些指令盘点"></a>一些指令盘点</h2><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">// 查看用户态 Dump 基本信息（包括 Dump 类型、进程名、抓取时间）</span><br><span class="line">!peb  </span><br><span class="line"></span><br><span class="line">// 或更直接的：查看 内核 类型（只针对内核）</span><br><span class="line">.version  </span><br><span class="line"></span><br><span class="line">//验证 Dump 完整性</span><br><span class="line">!address -summary</span><br><span class="line"></span><br><span class="line">// 1. 查看当前调试的进程基本信息</span><br><span class="line">!process 0 0</span><br><span class="line"></span><br><span class="line">// 2. 查看 Dump 类型（是否为完整内存 Dump）</span><br><span class="line">!dumpdebug</span><br><span class="line"></span><br><span class="line">// 3. 列出所有实际加载的模块（关键！找正确模块名）</span><br><span class="line">lm  // 小写 L + M，列出所有模块的完整列表</span><br></pre></td></tr></table></figure>
+
+<p>lm命令含义解析</p>
+<table>
+<thead>
+<tr>
+<th>状态标识</th>
+<th>含义</th>
+<th>对内存碎片分析的影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>(pdb symbols)</code></td>
+<td>系统 &#x2F; 第三方库的完整符号加载</td>
+<td>无影响，调试命令可正常执行</td>
+</tr>
+<tr>
+<td><code>(private pdb symbols)</code></td>
+<td>私有 PDB 符号加载（如 apphost、combase）</td>
+<td>无影响，可解析更多私有函数（加分项）</td>
+</tr>
+<tr>
+<td><code>(service symbols: CLR Symbols without PDB)</code></td>
+<td>CLR 程序的公共符号（无私有 PDB）</td>
+<td>不影响碎片分析，仅函数名可能显示不全</td>
+</tr>
+<tr>
+<td><code>(export symbols)</code></td>
+<td>仅导出符号（如 coreclr、winmm）</td>
+<td>无影响，仅无法解析非导出函数</td>
+</tr>
+<tr>
+<td><code>(no symbols)</code></td>
+<td>无符号（如 MFC100CHS）</td>
+<td>无影响</td>
+</tr>
+</tbody></table>
+<h2 id="Global-Flags"><a href="#Global-Flags" class="headerlink" title="Global Flags"></a>Global Flags</h2><p><strong>Global Flags（全称 Global Flags Editor，可执行文件为 <code>gflags.exe</code>）</strong> 是微软 <strong>Windows 调试工具集（Debugging Tools for Windows）</strong> 里的核心工具</p>
+<ul>
+<li>不带参数运行 <code>gflags.exe</code> → 弹出你现在的「Global Flags」可视化界面；</li>
+<li>带参数运行（如 <code>gflags /i MyApp.exe +hpa</code>）→ 直接在命令行执行配置，不弹出界面。</li>
+</ul>
+<p>核心作用是：<strong>给 Windows 系统或特定进程配置「调试标志」</strong>，强化内存错误检测（比如你遇到的堆损坏、内存泄漏）、调试日志记录、异常捕获等能力，是定位底层内存问题的关键工具</p>
+<h3 id="安装方式"><a href="#安装方式" class="headerlink" title="安装方式"></a>安装方式</h3><h4 id="windows-SDK"><a href="#windows-SDK" class="headerlink" title="windows SDK"></a>windows SDK</h4><p>通过 <strong>Windows SDK（Windows 软件开发工具包）</strong> 安装    <a target="_blank" rel="noopener" href="https://developer.microsoft.com/zh-cn/windows/downloads/windows-sdk/">Windows SDK 下载页</a></p>
+<p>运行安装包后，<strong>不需要安装完整 SDK</strong>，只需要勾选「<strong>调试工具 for Windows（Debugging Tools for Windows）</strong>」这一个组件（体积约 50MB），其他组件可以全部取消</p>
+<p>默认安装路径: <code>C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\gflags.exe</code></p>
+<h4 id="通过-WinDbg-Preview（微软商店版）安装"><a href="#通过-WinDbg-Preview（微软商店版）安装" class="headerlink" title="通过 WinDbg Preview（微软商店版）安装"></a>通过 WinDbg Preview（微软商店版）安装</h4><p>微软新版调试工具 <code>WinDbg Preview</code> 已内置 <code>gflags.exe</code></p>
+<h4 id="使用方式"><a href="#使用方式" class="headerlink" title="使用方式"></a>使用方式</h4><h5 id="开启PageHeap操作"><a href="#开启PageHeap操作" class="headerlink" title="开启PageHeap操作"></a>开启PageHeap操作</h5><blockquote>
+<p>PageHeap 的核心作用是<strong>让内存违规从 “隐性延迟崩溃” 变成 “即时可控崩溃”</strong></p>
+</blockquote>
+<p>命令行用法为:  <code>gflags /i 进程名.exe +hpa</code> 启用全页堆(PageHeap)，让内存违规即时崩溃</p>
+<p>禁用全页堆: <code>gflags /i 进程名.exe -hpa</code>  启用或禁用后,直接打开程序就能生效了</p>
+<p>👇🏻下面是ui界面操作</p>
+<ol>
+<li>界面顶部的 <strong>Image File</strong> 标签（在 System Registry 右边），是针对单个 exe 程序配置的页面，不会影响系统全局</li>
+<li>在「Image File Name」输入框中，填写你的 WPF 程序的 <strong>完整 exe 文件名</strong>（必须带 <code>.exe</code> 后缀）</li>
+<li>勾选「Enable page heap」: 右侧的选项列表中，找到 <strong>Enable page heap</strong> 这个复选框，把它勾选上</li>
+<li>保存配置: 点击右下角的 <strong>应用 (A)</strong> 或 <strong>确定</strong> 按钮，保存这个配置</li>
+</ol>
+<p><strong>验证配置是否生效</strong></p>
+<ol>
+<li>重启你的 WPF 程序；</li>
+<li>用 WinDbg 附加到进程；</li>
+<li>执行 <code>!heap -s</code> 命令，如果看到堆类型显示为「Page Heap」，说明配置成功。</li>
+</ol>
+<p>配置完成后，复现你之前的堆损坏场景，程序会<strong>立即崩溃</strong>，此时用 WinDbg 捕获崩溃现场，加载 SOS 扩展（<code>.load sos</code>），执行 <code>!clrstack -p</code> 就能直接定位到导致堆损坏的 C# 代码行</p>
+<h2 id="SOS交互指令盘点"><a href="#SOS交互指令盘点" class="headerlink" title="SOS交互指令盘点"></a>SOS交互指令盘点</h2><blockquote>
+<p>WinDbg 加载 SOS: <code>.load C:\path\sos.dll</code></p>
+<p>VS 打开转储：<code>文件 → 打开 → 转储文件(.dmp)</code>，再使用托管调试工具</p>
+<p><strong>lldb（Linux&#x2F;macOS 调试 core dump）</strong> 安装 <code>sosplugin</code>，在 lldb 里用 SOS 命令调试.NET 程序崩溃转储。</p>
+<p><strong>SOS</strong></p>
+<p><strong>SOS (Son of Strike)</strong> 是.NET 的<strong>托管调试扩展插件</strong>，专门用来调试 CLR (.NET 运行时) 托管代码，原生 WinDbg 只能看机器码、线程、内存，看不懂 C#&#x2F;VB 托管对象、GC、线程池、异常，装上 SOS 才能解析托管世界。</p>
+<p>WinDbg &#x2F;dotnet‑dump &#x2F;lldb 本身只懂<strong>原生 (native)</strong>：CPU 寄存器、原生线程、内存字节、原生异常。 托管 C# 代码跑在 CLR 虚拟机里：对象、GC 堆、托管线程、lock、托管异常、方法表 (MethodTable) 这些都是 CLR 内部数据结构，原生调试器完全看不懂。</p>
+<p><strong>SOS 就是桥接层：把 CLR 内部二进制数据翻译成人可读的调试信息。</strong> 也就是你前面表格里那一整套命令： <code>!clrstack</code>、<code>!dumpheap</code>、<code>!gcroot</code>、<code>!syncblk</code>、<code>!threadpool</code>，全部都是 <strong>SOS 命令</strong>。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>分析目标</th>
+<th>dotnet-dump analyze 命令</th>
+<th>WinDbg SOS 等价命令</th>
+<th>Visual Studio 操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>看全局 CPU 与线程池</td>
+<td><code>threadpool</code></td>
+<td><code>!threadpool</code></td>
+<td>诊断工具 → 进程内存 &#x2F; CPU</td>
+</tr>
+<tr>
+<td>看所有锁与等待队列（Monitor 锁）</td>
+<td><code>syncblk</code></td>
+<td><code>!syncblk</code></td>
+<td>调试 → 窗口 → 并行堆栈 &#x2F; 锁</td>
+</tr>
+<tr>
+<td>看所有托管线程状态</td>
+<td><code>clrthreads</code></td>
+<td><code>!threads</code></td>
+<td>调试 → 窗口 → 线程</td>
+</tr>
+<tr>
+<td>看全部托管线程调用栈</td>
+<td><code>clrstack -all</code></td>
+<td><code>~*e !clrstack</code></td>
+<td>调试 → 窗口 → 并行堆栈</td>
+</tr>
+<tr>
+<td>所有线程完整堆栈（托管 + 非托管）</td>
+<td><code>eestack</code></td>
+<td><code>!eestack</code></td>
+<td>并行堆栈（混合模式调试）</td>
+</tr>
+<tr>
+<td>当前线程完整堆栈（托管 + 非托管）</td>
+<td><code>dumpstack</code></td>
+<td><code>!dumpstack</code></td>
+<td>调用堆栈（启用本机代码调试）</td>
+</tr>
+<tr>
+<td>单线程堆栈 + 参数 + 局部变量</td>
+<td><code>clrstack -a -p</code></td>
+<td><code>!clrstack -a -p</code></td>
+<td>调试 → 窗口 → 调用堆栈 &#x2F; 局部变量</td>
+</tr>
+<tr>
+<td>看当前栈上所有对象</td>
+<td><code>dso</code></td>
+<td><code>!dso</code></td>
+<td>内存窗口查看寄存器 &#x2F; 栈指针</td>
+</tr>
+<tr>
+<td>查看对象详细属性字段</td>
+<td><code>dumpobj &lt;addr&gt;</code> &#x2F; <code>do &lt;addr&gt;</code></td>
+<td><code>!do &lt;addr&gt;</code></td>
+<td>监视窗口输入 <code>(类型*)0x地址</code></td>
+</tr>
+<tr>
+<td>打印值类型对象内容</td>
+<td><code>dumpvc &lt;mt&gt; &lt;addr&gt;</code></td>
+<td><code>!dumpvc &lt;mt&gt; &lt;addr&gt;</code></td>
+<td>监视窗口展开值类型实例</td>
+</tr>
+<tr>
+<td>计算对象引用图总大小</td>
+<td><code>objsize &lt;addr&gt;</code></td>
+<td><code>!objsize &lt;addr&gt;</code></td>
+<td>内存诊断 → 对象大小（含引用）</td>
+</tr>
+<tr>
+<td>切换当前托管线程</td>
+<td><code>setthread &lt;index&gt;</code></td>
+<td><code>~&lt;id&gt;s</code></td>
+<td>线程窗口双击切换目标线程</td>
+</tr>
+<tr>
+<td>查看 GC 堆(托管堆)统计信息</td>
+<td><code>dumpheap -stat</code></td>
+<td><code>!dumpheap -stat</code></td>
+<td>诊断工具 → 内存使用情况 → 按类型统计</td>
+</tr>
+<tr>
+<td>枚举 GC 堆全部对象</td>
+<td><code>dumpheap</code></td>
+<td><code>!dumpheap</code></td>
+<td>内存诊断：查看对象实例列表</td>
+</tr>
+<tr>
+<td>按类型名过滤堆对象</td>
+<td><code>dumpheap -type &lt;TypeName&gt;</code></td>
+<td><code>!dumpheap -type &lt;TypeName&gt;</code></td>
+<td>内存窗口筛选对应类型</td>
+</tr>
+<tr>
+<td>按 MethodTable 过滤堆对象</td>
+<td><code>dumpheap -mt &lt;MethodTable&gt;</code></td>
+<td><code>!dumpheap -mt &lt;MethodTable&gt;</code></td>
+<td>内存窗口筛选对应类型</td>
+</tr>
+<tr>
+<td>显示堆碎片统计(仅 .NET Core 2.1+ &#x2F;.NET 5+ 支持)</td>
+<td><code>dumpheap -fragment</code></td>
+<td><code>!dumpheap -fragment</code></td>
+<td>内存诊断查看堆碎片</td>
+</tr>
+<tr>
+<td>查找对象引用链（找 GC 根）</td>
+<td><code>gcroot &lt;addr&gt;</code></td>
+<td><code>!gcroot &lt;addr&gt;</code></td>
+<td>内存诊断 → 选中对象 → 查看引用</td>
+</tr>
+<tr>
+<td>查看对象在 GC 堆中所属代 &#x2F; 段</td>
+<td><code>gcwhere &lt;addr&gt;</code></td>
+<td><code>!gcwhere &lt;addr&gt;</code></td>
+<td>内存诊断查看对象代龄</td>
+</tr>
+<tr>
+<td>打印方法表信息</td>
+<td><code>dumpmt &lt;mt_addr&gt;</code></td>
+<td><code>!dumpmt &lt;mt_addr&gt;</code></td>
+<td>反编译查看类型元数据</td>
+</tr>
+<tr>
+<td>列出某类型的所有方法</td>
+<td><code>dumpmt -md &lt;mt_addr&gt;</code></td>
+<td><code>!dumpmt -md &lt;mt_addr&gt;</code></td>
+<td>反编译查看类型方法列表</td>
+</tr>
+<tr>
+<td>名称反查 MethodTable&#x2F;EEClass</td>
+<td><code>name2ee &lt;module&gt; &lt;typeOrMethod&gt;</code></td>
+<td><code>!name2ee &lt;module&gt; &lt;typeOrMethod&gt;</code></td>
+<td>无原生 GUI</td>
+</tr>
+<tr>
+<td>打印方法元数据信息</td>
+<td><code>dumpmd &lt;md_addr&gt;</code></td>
+<td><code>!dumpmd &lt;md_addr&gt;</code></td>
+<td>调用堆栈查看方法符号信息</td>
+</tr>
+<tr>
+<td>打印方法 IL 代码</td>
+<td><code>dumpil &lt;md_addr&gt;</code></td>
+<td><code>!dumpil &lt;md_addr&gt;</code></td>
+<td>反编译窗口查看 IL</td>
+</tr>
+<tr>
+<td>反汇编托管方法（JIT 机器码）</td>
+<td><code>u &lt;md_addr or ip&gt;</code></td>
+<td><code>!u &lt;md_addr or ip&gt;</code></td>
+<td>反汇编窗口（调试 → 窗口 → 反汇编）</td>
+</tr>
+<tr>
+<td>由指令地址反查托管方法</td>
+<td><code>ip2md &lt;address&gt;</code></td>
+<td><code>!ip2md &lt;address&gt;</code></td>
+<td>调用堆栈窗口解析地址符号</td>
+</tr>
+<tr>
+<td>打印托管异常对象详情</td>
+<td><code>pe &lt;exception_addr&gt;</code> &#x2F; <code>printexception</code></td>
+<td><code>!pe &lt;exception_addr&gt;</code></td>
+<td>异常窗口 &#x2F; 监视窗口查看异常对象</td>
+</tr>
+<tr>
+<td>查看方法异常处理块</td>
+<td><code>ehinfo &lt;md_addr&gt;</code></td>
+<td><code>!ehinfo &lt;md_addr&gt;</code></td>
+<td>无原生 GUI</td>
+</tr>
+<tr>
+<td>查看模块元数据</td>
+<td><code>dumpmodule &lt;mod_addr&gt;</code></td>
+<td><code>!dumpmodule &lt;mod_addr&gt;</code></td>
+<td>模块窗口（调试 → 窗口 → 模块）</td>
+</tr>
+<tr>
+<td>列出模块所有类型</td>
+<td><code>dumpmodule -mt &lt;mod_addr&gt;</code></td>
+<td><code>!dumpmodule -mt &lt;mod_addr&gt;</code></td>
+<td>模块窗口选中模块查看类型</td>
+</tr>
+<tr>
+<td>打印字符串对象内容</td>
+<td><code>dumpobj &lt;str_addr&gt;</code> &#x2F; <code>dumpstring &lt;addr&gt;</code></td>
+<td><code>!dumpstring &lt;addr&gt;</code></td>
+<td>监视窗口直接展开 string 对象</td>
+</tr>
+<tr>
+<td>查看数组对象内容</td>
+<td><code>dumparray &lt;addr&gt;</code> &#x2F; <code>da &lt;addr&gt;</code></td>
+<td><code>!dumparray &lt;addr&gt;</code></td>
+<td>监视窗口展开数组实例</td>
+</tr>
+<tr>
+<td>显示 Finalizer 终结队列</td>
+<td><code>finalizequeue</code></td>
+<td><code>!finalizequeue</code></td>
+<td>内存诊断查看终结队列统计</td>
+</tr>
+<tr>
+<td>显示 GC 各代大小、GC 段信息</td>
+<td><code>eeheap -gc</code></td>
+<td><code>!eeheap -gc</code></td>
+<td>诊断工具内存摘要查看 GC 代大小</td>
+</tr>
+<tr>
+<td>显示加载器堆占用</td>
+<td><code>eeheap -loader</code></td>
+<td><code>!eeheap -loader</code></td>
+<td>无原生 GUI</td>
+</tr>
+<tr>
+<td>显示 AppDomain 信息</td>
+<td><code>dumpdomain</code></td>
+<td><code>!dumpdomain</code></td>
+<td>模块窗口查看应用域加载程序集</td>
+</tr>
+<tr>
+<td>显示程序集信息</td>
+<td><code>dumpassembly &lt;asm_addr&gt;</code></td>
+<td><code>!dumpassembly &lt;asm_addr&gt;</code></td>
+<td>模块窗口选中程序集查看详情</td>
+</tr>
+<tr>
+<td>枚举 GC 句柄（弱 &#x2F; 强句柄）</td>
+<td><code>dumphandles</code></td>
+<td><code>!dumphandles</code></td>
+<td>VS 内存诊断：GC 句柄统计</td>
+</tr>
+<tr>
+<td>打印 GC 句柄统计报告</td>
+<td><code>gchandles</code></td>
+<td><code>!gchandles</code></td>
+<td>VS 内存诊断：GC 句柄统计</td>
+</tr>
+<tr>
+<td>查看 async&#x2F;await 状态机(.NET 5+ 支持)</td>
+<td><code>dumpasync</code></td>
+<td><code>!dumpasync</code></td>
+<td>无原生 GUI（任务窗口可部分替代）</td>
+</tr>
+<tr>
+<td>查看 SOS &amp; CLR 调试扩展版本</td>
+<td><code>eeversion</code></td>
+<td><code>!eeversion</code></td>
+<td>无直接对应</td>
+</tr>
+<tr>
+<td>打印进程加载 CLR 版本</td>
+<td><code>clrver</code></td>
+<td><code>!clrver</code></td>
+<td>模块窗口查看 clr.dll&#x2F;coreclr.dll 版本</td>
+</tr>
+<tr>
+<td>GC 堆完整性校验（排查堆损坏）(NET Framework 可用，.NET Core+ 通常不可用)</td>
+<td><code>verifyheap</code></td>
+<td><code>!verifyheap</code></td>
+<td>无原生 GUI</td>
+</tr>
+<tr>
+<td>遍历整个 GC 堆输出详细信息</td>
+<td><code>traverseheap</code></td>
+<td><code>!traverseheap</code></td>
+<td>无原生 GUI</td>
+</tr>
+<tr>
+<td>打印 COM 互操作 RCW&#x2F;CCW 状态(.NET Core &#x2F;.NET 5+ 中 COM 互操作场景大幅缩减，该命令<strong>通常输出为空</strong>，仅在 .NET Framework 或启用 COM 互操作时才有意义)</td>
+<td><code>comstate</code></td>
+<td><code>!comstate</code></td>
+<td>无原生 GUI</td>
+</tr>
+<tr>
+<td>设置符号服务器</td>
+<td><code>setsymbolserver</code></td>
+<td><code>!setsymbolserver</code></td>
+<td>VS → 选项 → 调试 → 符号</td>
+</tr>
+<tr>
+<td>查看 SOS 命令帮助</td>
+<td><code>help</code> &#x2F; <code>soshelp</code></td>
+<td><code>!help</code> &#x2F; <code>!soshelp</code></td>
+<td>无（文档查阅）</td>
+</tr>
+<tr>
+<td>设置托管函数断点（仅活进程，dump 无效）</td>
+<td><code>bpmd &lt;module&gt; &lt;method&gt;</code></td>
+<td><code>!bpmd &lt;module&gt; &lt;method&gt;</code></td>
+<td>设置函数断点</td>
+</tr>
+</tbody></table>
+<h3 id="详细记录分析过程"><a href="#详细记录分析过程" class="headerlink" title="详细记录分析过程"></a>详细记录分析过程</h3><h4 id="第一次"><a href="#第一次" class="headerlink" title="第一次"></a>第一次</h4><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_">#</span><span class="language-bash">下面所有原始数据都是截取的部分输出</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">查看线程池信息</span></span><br><span class="line"><span class="meta prompt_">&gt; </span><span class="language-bash">threadpool</span>   </span><br><span class="line">Using the Portable thread pool.</span><br><span class="line">CPU utilization:  100%   #说明Dump抓取时刻,把cpu跑满了</span><br><span class="line">Workers Total:    20</span><br><span class="line">Workers Running:  19   #Workers Running: 19 / Total: 20：CLR 线程池几乎全部的工作线程都在忙碌中，无法响应新的异步任务调度</span><br><span class="line">Workers Idle:     1</span><br><span class="line">Worker Min Limit: 6</span><br><span class="line">Worker Max Limit: 32767</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">同步块查看命令</span></span><br><span class="line"><span class="meta prompt_">&gt; </span><span class="language-bash">syncblk</span></span><br><span class="line">Index SyncBlock         MonitorHeld             Recursion       Owning Thread Info      SyncBlock Owner</span><br><span class="line">  154 000002A81242EC48           19         1 000002A81001E800       c3c  35           000002677b5542f8 System.Threading.TimerQueue</span><br><span class="line">  224 000002A81946D230            6         0 0000000000000000        none             000002677b5543a8 System.Threading.TimerQueue</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">SyncBlock Owner (000002677b5542f8 System.Threading.TimerQueue)：这是被锁住的对象类型，即 .NET 核心定时器队列。</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">Owning Thread Info (c3c  35)：说明当前持有该锁的线程是 OSID 为 0xc3c（调试器编号 35）的线程。</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">MonitorHeld (19)：说明当前有 19 个请求在排队等待这个锁！这是典型的全局严重锁争用。</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">查看所有线程的状态</span></span><br><span class="line"><span class="meta prompt_">&gt; </span><span class="language-bash">clrthreads</span></span><br><span class="line"> DBG   ID     OSID ThreadOBJ           State GC Mode     GC Alloc Context                  Domain           Lock Count Apt Exception</span><br><span class="line">   0    1     2764 0000026777599B20    26020 Preemptive  0000000000000000:0000000000000000 00000267775EB820 -00001 STA  #DBG 0（OSID 2764）：STA 线程，即 WPF UI 主线程。</span><br><span class="line">  35    5      c3c 000002A81001E800  102b220 Cooperative 0000026AE7C38718:0000026AE7C3A678 00000267775EB820 -00001 MTA (Threadpool Worker)   #线程池 Worker（持有 TimerQueue 锁）</span><br><span class="line">  28   21     1fec 000002A8188A2C90  102b220 Cooperative 0000000000000000:0000000000000000 00000267775EB820 -00001 MTA (Threadpool Worker)    #线程池 Worker（正在执行托管代码）</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">GC Mode: Cooperative：处于协作式 GC 模式，意味着该线程正在执行密集托管代码。如果 GC 此时要求暂停线程（STW），协作模式下的自旋线程如果未能及时到达安全点（Safe Point），就会导致整个进程的 GC 停顿时间被大幅拉长。</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">1. 后台线程（如 35、28）在 Cooperative 模式下狂飙：由于未 await 的 Task.Delay 循环瞬间制造了数千万个对象，引发了 CLR 的全局 GC 回收请求</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">2. UI 主线程（Thread 0）执行到 Dispatcher.LegacyInvokeImpl 处的 [HelperMethodFrame] 时，响应了 GC 暂停信号，进入停顿等待状态。</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">3. 后台线程陷入锁争用，无法迅速完成 GC 握手：线程池里的数十个线程因为都在疯狂抢占同一个 TimerQueue 互斥锁，CPU 跑满 100%，导致 GC 停顿无法迅速结束。</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">4. UI 线程在等待 GC 恢复期间无法处理 Windows 的重绘（WM_PAINT）和鼠标点击消息，操作系统判定窗口“无响应（Not Responding）”，直接触发了 procdump -h 抓取。</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">查看所有线程的托管调用栈</span></span><br><span class="line"><span class="meta prompt_">&gt; </span><span class="language-bash">clrstack -all</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">发现大量线程卡在 TimerQueue 锁上（12+ 个线程出现如下调用栈）</span></span><br><span class="line">OS Thread Id: 0x2278</span><br><span class="line">  System.Threading.Monitor.ReliableEnter(System.Object, Boolean ByRef)</span><br><span class="line">  System.Threading.TimerQueueTimer.Dispose()</span><br><span class="line">  System.Threading.Tasks.Task+DelayPromise.CompleteTimedOut()</span><br><span class="line">  System.Threading.TimerQueueTimer.Fire(Boolean)</span><br><span class="line">  System.Threading.ThreadPoolWorkQueue.Dispatch()</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">捕获正在执行业务循环的线程</span></span><br><span class="line">OSID 0xa2c：正在执行 AutoEntireVacuum.CheckVS8G18VS9G19OK()</span><br><span class="line">OSID 0x1128：正在执行 AutoEntireVacuum.WaitOperating()</span><br><span class="line">OSID 0x16f4：正在执行 CombineDataProvider.SaveUDPData2File()</span><br><span class="line">OSID 0x2df4：正在执行 TemperatureControllerController.SaveTemperatureData2File()</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">查看UI线程卡在哪里</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">切换到UI线程并导出栈上所有托管对象</span></span><br><span class="line"><span class="meta prompt_">&gt; </span><span class="language-bash">setthread 0</span></span><br><span class="line"><span class="meta prompt_">&gt; </span><span class="language-bash">dso   <span class="comment">#dso 代表 DumpStackObjects</span></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">实际捕获的栈对象列表（部分）</span></span><br><span class="line">OS Thread Id: 0x2764 (0)</span><br><span class="line">      SP/REG           Object Name</span><br><span class="line">009c3cb7d410     026ac142d8a0 Prism.Services.Dialogs.DialogWindow</span><br><span class="line">009c3cb7d5f0     026ac18336f0 UI.Application.Main.ViewModels.ConnectionViewModel</span><br><span class="line">009c3cb7d630     026ac1477290 UI.Application.Main.Views.ConnectionView</span><br><span class="line">009c3cb7d698     02677e1f4ce8 System.String</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">进一步查看这个字符串的值</span></span><br><span class="line"><span class="meta prompt_">&gt; </span><span class="language-bash">dumpobj 02677e1f4ce8   <span class="comment">#(或缩写 do 02677e1f4ce8)</span></span></span><br><span class="line">String: &quot;ConnectionView&quot;</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">说明UI 线程当时正处于 MainWindowViewModel.ExecuteOpenDialogCommand 打开 ConnectionView 的模态窗口期间。</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">==========================================UI在哪,什么原因闪退============================</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">进入 UI 主线程：</span></span><br><span class="line"><span class="meta prompt_">&gt; </span><span class="language-bash">setthread 0</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">打印带局部变量与参数的完整堆栈</span></span><br><span class="line"><span class="meta prompt_">&gt; </span><span class="language-bash">clrstack -a -p</span>  </span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">抓取到的底层原始输出（节选）</span></span><br><span class="line">OS Thread Id: 0x2764 (0)</span><br><span class="line">        Child SP               IP Call Site</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">1. 顶层停顿帧：进入了 CLR 内部 HelperMethodFrame（停顿点） [HelperMethodFrame]：是 CLR JIT 编译器在托管代码调用底层运行时函数、进入 GC 安全点暂停 时插入的过渡栈帧，直接标明主线程此时发现GC正在为 5000 万个对象进行 Stop-The-World 全局停顿，主线程便在这个 HelperMethodFrame 指令处被就地休眠挂起。</span></span><br><span class="line">0000009C3CB7CDB8 00007fff9f99c144 [HelperMethodFrame: 0000009c3cb7cdb8] </span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">2. Dispatcher 准备调度执行委托</span></span><br><span class="line">0000009C3CB7CED0 00007FFF09A82717 WindowsBase.dll!System.Windows.Threading.Dispatcher.LegacyInvokeImpl(...)</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">3. 接收并处理 Windows 消息（0x113 = WM_TIMER）</span></span><br><span class="line">0000009C3CB7CF60 00007FFF09A822E6 WindowsBase.dll!MS.Win32.HwndSubclass.SubclassWndProc(IntPtr, Int32, IntPtr, IntPtr)</span><br><span class="line">    PARAMETERS:</span><br><span class="line">        this (&lt;CLR reg&gt;)   = 0x000002677b4124d8</span><br><span class="line">        hwnd (&lt;CLR reg&gt;)   = 0x000000000003016c</span><br><span class="line">        wParam (&lt;CLR reg&gt;) = 0x0000000000000001</span><br><span class="line">        lParam (&lt;CLR reg&gt;) = 0x0000000000000000</span><br><span class="line">    LOCALS:</span><br><span class="line">        0x0000009C3CB7D000 = 0x0000000000000113  # &lt;-- ⚠️ 16进制 0x113 正是 Windows 消息号 WM_TIMER！</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">4. 弹窗打开的二级模态消息泵</span></span><br><span class="line">0000009C3CB7D3A0 00007FFF8A31B1BF WindowsBase.dll!System.Windows.Threading.Dispatcher.PushFrameImpl(DispatcherFrame)</span><br><span class="line">0000009C3CB7D520 00007FFF64F39B3B PresentationFramework.dll!System.Windows.Window.ShowDialog()</span><br><span class="line">0000009C3CB7D710 00007FFF0AAB3C44 UI.Application.Main.dll!UI.Application.Main.ViewModels.MainWindowViewModel.ExecuteOpenDialogCommand(String)</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">5. 底层程序入口</span></span><br><span class="line">0000009C3CB7E6D0 00007FFF06D91991 IonImplantationSystem.dll!IonImplantationSystem.App.Main()</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">========================================================================================</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">Dump托管堆统计,按类型统计</span></span><br><span class="line"><span class="meta prompt_">&gt; </span><span class="language-bash">dumpheap -<span class="built_in">type</span> DelayPromise -<span class="built_in">stat</span></span></span><br><span class="line">Statistics:</span><br><span class="line">      MT           Count    TotalSize    Class Name</span><br><span class="line">00007fff0a2b8e38 53383322   4270665760   System.Threading.Tasks.Task+DelayPromise</span><br><span class="line">Total 53,383,322 objects</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">5338 万个 DelayPromise 对象光在堆上占用的内存就达到了 4.27 GB</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">DelayPromise 是 Task 类内部定义的私有嵌套类（private sealed class DelayPromise : Task&lt;VoidTaskResult&gt;）。</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">在整个 .NET 运行时体系中，没有任何其他 API 会创建 DelayPromise 类型的对象，它百分之百是由 Task.Delay 创建出来的。</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">查询标准Timer数量</span></span><br><span class="line"><span class="meta prompt_">&gt; </span><span class="language-bash">dumpheap -<span class="built_in">type</span> System.Threading.Timer -<span class="built_in">stat</span></span></span><br><span class="line">Statistics:</span><br><span class="line">      MT             Count    TotalSize  Class Name</span><br><span class="line">00007fff0a2b8910        6          288   System.Threading.Timer</span><br><span class="line">Total 6 objects</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">仅6个标准计时器</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><code>&gt; dumpheap -type DelayPromise -stat</code>也可以使用微软底层分析库<code>Microsoft.Diagnostics.Runtime</code>(简称ClrMD),直接挂载Dump文件,并遍历了它的整个垃圾回收堆(GC Heap)</p>
+<p>提取该数据源码如下:</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> Microsoft.Diagnostics.Runtime;</span><br><span class="line"><span class="comment">// 1. 载入 11.9GB 的 Dump 文件</span></span><br><span class="line"><span class="keyword">using</span> <span class="keyword">var</span> dataTarget = DataTarget.LoadDump(<span class="string">@&quot;D:\dump\IonImplantationSystem.exe_260813_110033.dmp&quot;</span>);</span><br><span class="line"><span class="keyword">var</span> runtime = dataTarget.ClrVersions[<span class="number">0</span>].CreateRuntime();</span><br><span class="line"><span class="keyword">var</span> heap = runtime.Heap;</span><br><span class="line"><span class="comment">// 2. 获取 CLR 内部对应类型的 MethodTable 描述符</span></span><br><span class="line"><span class="keyword">var</span> delayPromiseType    = heap.GetTypeByName(<span class="string">&quot;System.Threading.Tasks.Task+DelayPromise&quot;</span>);</span><br><span class="line"><span class="keyword">var</span> timerQueueTimerType = heap.GetTypeByName(<span class="string">&quot;System.Threading.TimerQueueTimer&quot;</span>);</span><br><span class="line"><span class="keyword">var</span> standardTimerType   = heap.GetTypeByName(<span class="string">&quot;System.Threading.Timer&quot;</span>);</span><br><span class="line"><span class="built_in">int</span> delayPromiseCount    = <span class="number">0</span>;</span><br><span class="line"><span class="built_in">int</span> timerQueueTimerCount = <span class="number">0</span>;</span><br><span class="line"><span class="built_in">int</span> standardTimerCount   = <span class="number">0</span>;</span><br><span class="line"><span class="comment">// 3. 遍历托管堆上所有代（Gen 0, Gen 1, Gen 2, LOH）的每一个存活对象并计数</span></span><br><span class="line"><span class="keyword">foreach</span> (<span class="keyword">var</span> obj <span class="keyword">in</span> heap.EnumerateObjects())</span><br><span class="line">&#123;</span><br><span class="line"> <span class="keyword">if</span> (obj.Type == delayPromiseType)         delayPromiseCount++;</span><br><span class="line"> <span class="keyword">else</span> <span class="keyword">if</span> (obj.Type == timerQueueTimerType) timerQueueTimerCount++;</span><br><span class="line"> <span class="keyword">else</span> <span class="keyword">if</span> (obj.Type == standardTimerType)   standardTimerCount++;</span><br><span class="line">&#125;</span><br><span class="line"><span class="comment">// 4. 输出最终统计结果</span></span><br><span class="line">Console.WriteLine(<span class="string">$&quot;Total DelayPromise instances: <span class="subst">&#123;delayPromiseCount&#125;</span>&quot;</span>);     <span class="comment">// 53,383,322</span></span><br><span class="line">Console.WriteLine(<span class="string">$&quot;Total TimerQueueTimer instances: <span class="subst">&#123;timerQueueTimerCount&#125;</span>&quot;</span>); <span class="comment">// 53,383,328</span></span><br><span class="line">Console.WriteLine(<span class="string">$&quot;Total Standard Timer instances: <span class="subst">&#123;standardTimerCount&#125;</span>&quot;</span>);   <span class="comment">// 6</span></span><br></pre></td></tr></table></figure></blockquote>
+<h4 id="第二次"><a href="#第二次" class="headerlink" title="第二次"></a>第二次</h4><h5 id="确定dump类型"><a href="#确定dump类型" class="headerlink" title="确定dump类型"></a>确定dump类型</h5><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_">#</span><span class="language-bash">通过MINIDUMP_HEADER.Flags推导Dump类型</span></span><br><span class="line"><span class="meta prompt_">$</span><span class="language-bash">f=[System.IO.File]::OpenRead(<span class="string">&#x27;D:\dump\IonImplantationSystem.exe_260904_144215.dmp&#x27;</span>)</span></span><br><span class="line"><span class="meta prompt_">$</span><span class="language-bash">hdr=New-Object byte[] 64; <span class="variable">$f</span>.Read(<span class="variable">$hdr</span>,0,64); <span class="variable">$f</span>.Close()</span></span><br><span class="line">-join ($hdr[0..63] | ForEach-Object &#123; $_.ToString(&#x27;X2&#x27;) &#125;)</span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">实测:4D 44 4D 50 93 A7 BA A0 14 00 00 00 20 00 00 00</span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">     00 00 00 00 D2 68 9A 6A 26 18 46 00 00 00 00 00</span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">     03 00 00 00 ...</span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">                       └──────────┘</span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">                     Flags = 0x00000003</span></span><br></pre></td></tr></table></figure>
+
+<p><code>Flags=0x00000003</code> 解码(对照 <code>dbghelp.h</code> 中 <code>MINIDUMP_TYPE</code>):</p>
+<table>
+<thead>
+<tr>
+<th>位</th>
+<th>值</th>
+<th>名称</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>0x01</td>
+<td><code>MiniDumpWithDataSegs</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>0x02</td>
+<td><code>MiniDumpWithFullMemory</code></td>
+</tr>
+</tbody></table>
+<p>→ <strong>完整内存 + 数据段</strong>型 dump。意味着堆、栈、模块、句柄、线程上下文都在内</p>
+<h5 id="确定是否异常终止"><a href="#确定是否异常终止" class="headerlink" title="确定是否异常终止"></a>确定是否异常终止</h5><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">dotnet-dump analyze &quot;D:\dump\IonImplantationSystem.exe_260904_144215.dmp&quot; \</span><br><span class="line">  -c &quot;crashinfo&quot; -c &quot;exit&quot;</span><br><span class="line">  </span><br><span class="line">Loading core dump: D:\dump\IonImplantationSystem.exe_260904_144215.dmp ...</span><br><span class="line">No crash info to display</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">-&gt;  dump 不携带崩溃上下文,是<span class="string">&quot;主动/外部&quot;</span>抓取,非异常终止</span></span><br></pre></td></tr></table></figure>
+
+<h5 id="列出托管线程-CLR-视图"><a href="#列出托管线程-CLR-视图" class="headerlink" title="列出托管线程(CLR 视图)"></a>列出托管线程(CLR 视图)</h5><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">dotnet-dump analyze &quot;D:\dump\IonImplantationSystem.exe_260904_144215.dmp&quot; \</span><br><span class="line">  -c &quot;clrthreads&quot; -c &quot;exit&quot;</span><br><span class="line">  </span><br><span class="line">ThreadCount:      28</span><br><span class="line">UnstartedThread:  0</span><br><span class="line">BackgroundThread: 27</span><br><span class="line">PendingThread:    0</span><br><span class="line">DeadThread:       0</span><br><span class="line">Hosted Runtime:   no</span><br><span class="line"></span><br><span class="line">DBG ID OSID    ThreadOBJ          State    GC Mode   ...  Lock  Apt Exception</span><br><span class="line">0    1  2eef8 000002254B069490   26020   Preemptive  ...  -00001 STA</span><br><span class="line">3    2  2ef14 000002254C984730   2b220   Preemptive  ...  -00001 MTA (Finalizer)</span><br><span class="line">...</span><br><span class="line">21   16  2ecd0 00000265E384CF00   2b220   Preemptive 002255741598... -00001 MTA</span><br><span class="line">...</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>线程数 28,27 个后台线程 </li>
+<li><strong>Thread 21</strong>(<code>DBG 21</code>,<code>OSID 2ecd0</code>)是唯一唯一处于”非 GC、非 Finalizer”业务执行状态的线程,刚做完对象分配,正在 TwinCAT ADS 原生同步调用内等待 PLC 响应</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0x26020</td>
+<td>后台状态，STA 线程，已调用 CoInitialize，完成全部初始化</td>
+</tr>
+<tr>
+<td>0x2b220</td>
+<td>线程池工作线程，不可中断 → 正在执行</td>
+</tr>
+<tr>
+<td>0x102b220</td>
+<td>线程池工作线程，可中断 → 阻塞等待</td>
+</tr>
+<tr>
+<td>0x302b220</td>
+<td>线程池工作线程，可中断 + 已挂起</td>
+</tr>
+</tbody></table>
+<h5 id="取关键线程的托管栈"><a href="#取关键线程的托管栈" class="headerlink" title="取关键线程的托管栈"></a>取关键线程的托管栈</h5><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_">#</span><span class="language-bash">列出线程索引(供setthread使用)</span></span><br><span class="line">dotnet-dump analyze &quot;D:\dump\IonImplantationSystem.exe_260904_144215.dmp&quot; -c &quot;threads&quot; -c &quot;exit&quot;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">*0 0x2EEF8 (192248)  #`*` 标识当前选中线程</span><br><span class="line"> 1 0x2EF0C (192268)</span><br><span class="line"> 2 0x2EF10 (192272)</span><br><span class="line"> ...</span><br><span class="line"> 42 0x2B02C (176172)</span><br><span class="line"><span class="meta prompt_"> </span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">取关键线程的托管栈</span></span><br><span class="line">dotnet-dump analyze &quot;D:\dump\IonImplantationSystem.exe_260904_144215.dmp&quot; -c &quot;setthread 0&quot; -c &quot;clrstack&quot; -c &quot;setthread 5&quot; -c &quot;clrstack&quot; -c &quot;setthread 16&quot; -c &quot;clrstack&quot; -c &quot;setthread 17&quot; -c &quot;clrstack&quot; -c &quot;setthread 18&quot; -c &quot;clrstack&quot; -c &quot;setthread 21&quot; -c &quot;clrstack&quot; -c &quot;setthread 22&quot; -c &quot;clrstack&quot; -c &quot;setthread 25&quot; -c &quot;clrstack&quot; -c &quot;setthread 29&quot; -c &quot;clrstack&quot; -c &quot;setthread 32&quot; -c &quot;clrstack&quot; -c &quot;setthread 33&quot; -c &quot;clrstack&quot; -c &quot;setthread 37&quot; -c &quot;clrstack&quot; -c &quot;setthread 38&quot; -c &quot;clrstack&quot; -c &quot;setthread 40&quot; -c &quot;clrstack&quot; -c &quot;setthread 42&quot; -c &quot;clrstack&quot; -c &quot;exit&quot;</span><br><span class="line"><span class="meta prompt_">  </span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">Thread 0(主UI线程,索引0)</span></span><br><span class="line">OS Thread Id: 0x2eef8 (0)</span><br><span class="line">[当前在跑] UI.Application.Initialize.Auto.AutoSetupBeam+&lt;SetFilamentExpFinalIHCOperate&gt;d__124.MoveNext()</span><br><span class="line">[↑上一帧]  System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start[…]</span><br><span class="line">[↑]        UI.Application.Initialize.Auto.AutoSetupBeam.SetFilamentExpFinalIHCOperate(Transition&lt;…&gt;)</span><br><span class="line">            ← 这是 AutoSetupBeam.cs:2835 的 async void 方法的&quot;启动点&quot;</span><br><span class="line">            ← 但 SetFilamentExpFinalIHCOperate 是被同步调用,而不是 async Task</span><br><span class="line">[↑]        UI.Application.Initialize.Auto.AutoSetupBeam.&lt;ConfigureStateMachine&gt;b__66_11(Transition&lt;…&gt;)</span><br><span class="line">            ← 这是 Stateless 库的 entry action lambda(对应 AutoSetupBeam.cs:576 的 .OnEntry((t) =&gt; SetFilamentExpFinalIHCOperate(t)))</span><br><span class="line">[↑]        Stateless.StateMachine&lt;…EAutoSetupBeamStatus,…&gt;.StateConfiguration.OnEntry</span><br><span class="line">[↑]        Stateless.StateMachine&lt;…&gt;.EntryActionBehavior+Sync.Execute(Transition, Object[])</span><br><span class="line">[↑]        Stateless.StateMachine&lt;…&gt;.StateRepresentation.ExecuteEntryActions(Transition, Object[])</span><br><span class="line">[↑]        Stateless.StateMachine&lt;…&gt;.StateRepresentation.Enter(Transition, Object[])</span><br><span class="line">[↑]        Stateless.StateMachine&lt;…&gt;.EnterState(StateRepresentation, Transition, Object[])</span><br><span class="line">[↑]        Stateless.StateMachine&lt;…&gt;.HandleTransitioningTrigger(Object[], StateRepresentation, Transition)</span><br><span class="line">[↑]        Stateless.StateMachine&lt;…&gt;.InternalFireOne(EAutoSetupBeamTrigger, Object[])</span><br><span class="line">[↑]        Stateless.StateMachine&lt;…&gt;.InternalFireQueued(EAutoSetupBeamTrigger, Object[])</span><br><span class="line">[↑]        Stateless.StateMachine&lt;…&gt;.InternalFire(EAutoSetupBeamTrigger)</span><br><span class="line">[↑]        Stateless.StateMachine&lt;…&gt;.Fire(EAutoSetupBeamTrigger)</span><br><span class="line">[↑]        UI.Application.Initialize.Auto.AutoSetupBeam+&lt;SetBiasControlIHCOperate&gt;d__122.MoveNext()</span><br><span class="line">            ← 这是 AutoSetupBeam.cs:2686 的 async void 方法被 await 后的 continuation</span><br><span class="line">[↑]        System.Threading.ExecutionContext.RunInternal(…)</span><br><span class="line">[↑]        System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1+AsyncStateMachineBox`1.MoveNext(…)</span><br><span class="line">[↑]        System.Windows.Threading.ExceptionWrapper.InternalRealCall(Delegate, Object, Int32)</span><br><span class="line">            ← WPF DispatcherOperation 在 UI 线程上 Invoke</span><br><span class="line">[↑]        System.Windows.Threading.ExceptionWrapper.TryCatchWhen(…)</span><br><span class="line">[↑]        System.Windows.Threading.DispatcherOperation.InvokeImpl()</span><br><span class="line">[↑]        MS.Internal.CulturePreservingExecutionContext.CallbackWrapper(Object)</span><br><span class="line">[↑]        System.Threading.ExecutionContext.RunInternal(…)</span><br><span class="line">[↑]        MS.Internal.CulturePreservingExecutionContext.Run(…)</span><br><span class="line">[↑]        System.Windows.Threading.DispatcherOperation.Invoke()</span><br><span class="line">[↑]        System.Windows.Threading.Dispatcher.ProcessQueue()</span><br><span class="line">            ← WPF Dispatcher 消息泵</span><br><span class="line">[↑]        System.Windows.Threading.Dispatcher.WndProcHook(…)</span><br><span class="line">[↑]        MS.Win32.HwndWrapper.WndProc(…)</span><br><span class="line">[↑]        System.Windows.Threading.ExceptionWrapper.InternalRealCall(…)</span><br><span class="line">[↑]        System.Windows.Threading.ExceptionWrapper.TryCatchWhen(…)</span><br><span class="line">[↑]        System.Windows.Threading.Dispatcher.LegacyInvokeImpl(…)</span><br><span class="line">[↑]        MS.Win32.HwndSubclass.SubclassWndProc(…)</span><br><span class="line">[↑]        MS.Win32.UnsafeNativeMethods.DispatchMessage(MSG ByRef)</span><br><span class="line">[↑]        System.Windows.Threading.Dispatcher.PushFrameImpl(DispatcherFrame)</span><br><span class="line">[↑]        System.Windows.Application.RunDispatcher(Object)</span><br><span class="line">[↑]        System.Windows.Application.RunInternal(Window)</span><br><span class="line">[最底]     IonImplantationSystem.App.Main()</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">主线程正在执行 `AutoSetupBeam.SetFilamentExpFinalIHCOperate`(对应 `EAutoSetupBeamStatus.Set_Filament_Exp_Final_IHC` 状态的 entry action),被 Stateless 状态机调用,由 `SetBiasControlIHCOperate` 上层驱动。这是<span class="string">&quot;自动束流建立&quot;</span>流程的中间步骤</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">Thread 18(温控仪数据落盘,索引 18)</span></span><br><span class="line">OS Thread Id: 0x2eccc (18)</span><br><span class="line">System.Threading.Thread.SleepInternal(Int32)         ← Thread.Sleep 在等</span><br><span class="line">System.Threading.Thread.Sleep(Int32)</span><br><span class="line">Hardware.TempratureController.ZTIO.Models.TemperatureControllerController.SaveTemperatureData2File()</span><br><span class="line">  ← Task.ExecuteWithThreadLocal</span><br><span class="line">  ← ThreadPoolWorkQueue.Dispatch</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">温控仪数据落盘任务*前在 Sleep(SaveTemperatureData2File内部循环)</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_"># </span><span class="language-bash">Thread 21(PLC 同步读,索引 21)    唯一<span class="string">&quot;非 Interruptible&quot;</span>工作线程</span></span><br><span class="line">OS Thread Id: 0x2ecd0 (21)</span><br><span class="line">TwinCAT.Ads.Internal.TcAdsDllWrapper+UnsafeNativeMethods.AdsSyncReadReqEx2(...)</span><br><span class="line">  ← IL_STUB_PInvoke</span><br><span class="line">CtrlSystem_Plc.PlcCtrl.ReadRElevatorToTwistor()</span><br><span class="line">  ← CtrlSystem_Plc.PlcCtrl.ReadRightMotionCtrlState()</span><br><span class="line">  ← CtrlSystem_Plc.PlcCtrl.ReadAllStates4()</span><br><span class="line">  ← CtrlSystem_Plc.PlcCtrl.ThreadFunAutoReadPlcData1()</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">TwinCAT ADS 同步读取当前阻塞等待 PLC 响应</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">-&gt; AdsSyncReadReqEx2 是同步调用,等到底层返回才会退出。如果 PLC 失联,这个线程会一直卡在这里</span></span><br><span class="line">  </span><br><span class="line"><span class="meta prompt_">  </span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">Thread 22(PLC 连接状态写,索引 22)</span></span><br><span class="line">OS Thread Id: 0x2ecec (22)</span><br><span class="line">System.Threading.Thread.Sleep</span><br><span class="line">CtrlSystem_Plc.PlcCtrl.WriteToConnected()            ← Sleep 内部循环</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">PLC 连接状态写线程在 Sleep 中(典型的轮询循环)</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">Thread 33(工控机 UDP 接收,索引 33)</span></span><br><span class="line">OS Thread Id: 0x2e42c (33)</span><br><span class="line">Interop+Winsock.&lt;recvfrom&gt;g____PInvoke(...)</span><br><span class="line">System.Net.Sockets.Socket.ReceiveFrom(...)</span><br><span class="line">System.Net.Sockets.UdpClient.Receive(...)</span><br><span class="line">Hardware.IndustrialComputer.Advantech.Models.CombineDataProvider.ReadMessage()</span><br><span class="line">  ← CombineDataProvider+&lt;ReadTask&gt;d__50.MoveNext()</span><br><span class="line">  ← Task.DelayPromise.CompleteTimedOut (Timer 触发)</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">工控机 UDP 数据接收阻塞在 `recvfrom`,由内部 Timer 周期性唤醒来检查。这是标准的 UDP 接收循环模式</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">Thread 37 / 23(两路串口接收,索引 37 / 23)</span></span><br><span class="line">OS Thread Id: 0x2edd0 (37)</span><br><span class="line">System.IO.Ports.SerialStream+EventLoopRunner.WaitForCommEvent()</span><br><span class="line">  ← SerialStream.&lt;&gt;c.&lt;.ctor&gt;b__95_0</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">两路串口 EventLoop 阻塞在 WaitCommEvent 上(标准异步串口接收)  Thread 23 / 37 都各自阻塞在串口等待,说明应用**至少占用两路串口设备**</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">其余 ThreadPool 线程(16, 25, 29, 32, 38, 40, 42)</span></span><br><span class="line">OS Thread Id: 0x2ef9c (16)  ← LowLevelLifoSemaphore.WaitForSignal (idle)</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">这些线程都在 PortableThreadPool.WorkerThreadStart中等待任务分配,是空闲的 ThreadPool 工作线程</span></span><br></pre></td></tr></table></figure>
+
+<h5 id="取GC堆与线程池"><a href="#取GC堆与线程池" class="headerlink" title="取GC堆与线程池"></a>取GC堆与线程池</h5><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"> #</span><span class="language-bash">GC 堆与同步块统计</span></span><br><span class="line">dotnet-dump analyze &quot;D:\dump\IonImplantationSystem.exe_260904_144215.dmp&quot; \</span><br><span class="line"> -c &quot;clrthreads&quot; -c &quot;syncblk&quot; -c &quot;threadpool&quot; -c &quot;eeheap -gc&quot; -c &quot;threads&quot; -c &quot;exit&quot;</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">threadpool</span></span><br><span class="line">Workers Total: 15</span><br><span class="line">Workers Running: 3</span><br><span class="line">Workers Idle: 12</span><br><span class="line">Worker Min Limit: 6</span><br><span class="line">Worker Max Limit: 32767</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">Workers Running: 3, Workers Idle: 12, CPU 57%</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">-&gt; 有持续后台工作,非 idle</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">eeheap -gc(节选)</span></span><br><span class="line">Number of GC Heaps: 1</span><br><span class="line">Small object heap</span><br><span class="line">  generation 0: 26 段, 3.6 MB allocated, 4 MB committed</span><br><span class="line">  generation 1: 26 段, 700 KB allocated, 4 MB committed</span><br><span class="line">  generation 2: 60+ 段, ~250 MB allocated</span><br><span class="line">Large object heap</span><br><span class="line">                13 MB allocated</span><br><span class="line">Pinned object heap</span><br><span class="line">                283 KB allocated</span><br><span class="line">GC Allocated Heap Size:    Size: 0x1097cae8 (278383336) bytes.</span><br><span class="line">GC Committed Heap Size:    Size: 0x114f3000 (290402304) bytes.</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">单堆(典型桌面/单机 WPF)</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">Gen 2 占用 ~250 MB 且段数 60+——这是长时间运行 + 大量 WPF 对象存活的典型形态(WPF DependencyProperty 系统会持有大量短命/长命混合对象)</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">GC 总分配 ~278 MB / 提交 ~290 MB——对于一个运行多日的工业控制程序而言正常,但Gen 2 段数过多说明可能存在轻微碎片</span></span><br></pre></td></tr></table></figure>
+
+<h5 id="查看碎片信息"><a href="#查看碎片信息" class="headerlink" title="查看碎片信息"></a>查看碎片信息</h5><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_">#</span><span class="language-bash">堆类型分布 + 终结队列 + GC 句柄</span></span><br><span class="line">dotnet-dump analyze &quot;D:\dump\IonImplantationSystem.exe_260904_144215.dmp&quot; \</span><br><span class="line">... -c &quot;dumpheap -stat&quot; -c &quot;finalizequeue&quot; -c &quot;gchandles&quot; -c &quot;exit&quot;</span><br></pre></td></tr></table></figure>
+
+<p>类型分布 Top 消费者(<code>dumpheap -stat</code> 升序末段)</p>
+<table>
+<thead>
+<tr>
+<th align="right">Count</th>
+<th align="right">TotalSize</th>
+<th>类型</th>
+<th>业务语义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">108,659</td>
+<td align="right">12,752,972</td>
+<td><code>System.String</code></td>
+<td>普通</td>
+</tr>
+<tr>
+<td align="right">171,474</td>
+<td align="right">4,115,376</td>
+<td><code>System.WeakReference</code></td>
+<td>WPF DependencyProperty 系统</td>
+</tr>
+<tr>
+<td align="right">31,654</td>
+<td align="right">7,024,704</td>
+<td><code>System.Windows.EffectiveValueEntry[]</code></td>
+<td>WPF DP 实际值</td>
+</tr>
+<tr>
+<td align="right">45,119</td>
+<td align="right">8,949,224</td>
+<td><code>ConditionalWeakTable&lt;,&gt;+Entry[]</code></td>
+<td>WPF DP 容器</td>
+</tr>
+<tr>
+<td align="right">51,242</td>
+<td align="right">3,578,036</td>
+<td><code>System.Int32[]</code></td>
+<td>多为 WPF 路径缓存</td>
+</tr>
+<tr>
+<td align="right">51,706</td>
+<td align="right">3,309,184</td>
+<td><code>EventHandler&lt;PropertyChangedEventArgs&gt;</code></td>
+<td><strong>MVVM 通知链</strong></td>
+</tr>
+<tr>
+<td align="right">45,482</td>
+<td align="right">2,546,992</td>
+<td><code>ConditionalWeakTable&lt;,&gt;+Container</code></td>
+<td>WPF DP</td>
+</tr>
+<tr>
+<td align="right">32,710</td>
+<td align="right">2,508,352</td>
+<td><code>System.Object[]</code></td>
+<td>通用</td>
+</tr>
+<tr>
+<td align="right">14,860</td>
+<td align="right">2,139,840</td>
+<td><code>BindingExpression</code></td>
+<td>WPF 绑定实例</td>
+</tr>
+<tr>
+<td align="right">45,079</td>
+<td align="right">1,803,160</td>
+<td><code>ConditionalWeakTable&lt;,&gt;</code></td>
+<td>WPF DP</td>
+</tr>
+<tr>
+<td align="right">41,932</td>
+<td align="right">1,677,280</td>
+<td><code>System.RuntimeType</code></td>
+<td>反射缓存</td>
+</tr>
+<tr>
+<td align="right">24,970</td>
+<td align="right">1,598,080</td>
+<td><code>System.EventHandler</code></td>
+<td>通用事件</td>
+</tr>
+<tr>
+<td align="right">12,440</td>
+<td align="right">1,293,760</td>
+<td><code>RuntimeMethodInfo</code></td>
+<td>反射</td>
+</tr>
+<tr>
+<td align="right">2,598</td>
+<td align="right">1,205,472</td>
+<td><code>TextBlock</code></td>
+<td>WPF UI</td>
+</tr>
+<tr>
+<td align="right">3,059</td>
+<td align="right">1,027,824</td>
+<td><code>Border</code></td>
+<td>WPF UI</td>
+</tr>
+</tbody></table>
+<p><strong>碎片信息</strong>(<code>dumpheap -stat</code> 输出中 <code>Fragmented blocks larger than 0.5 MB</code> 段):</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">66 个 &gt; 500 KB 的碎片块,最大 4,191,816 字节(~4 MB)</span><br><span class="line">被释放的&quot;大块&quot;主要来自:</span><br><span class="line">  - EffectiveValueEntry[] (WPF DP 值)</span><br><span class="line">  - BindingExpression (WPF 绑定)</span><br><span class="line">  - WeakReference (WPF DP)</span><br><span class="line">  - TextBlock / Border (WPF UI)</span><br><span class="line">  - ListViewItem (WPF 列表项)</span><br><span class="line">  - AnimationStorage (WPF 动画)</span><br><span class="line">  - RenderData / GlyphRun (WPF 渲染)</span><br></pre></td></tr></table></figure>
+
+<p><code>finalizequeue</code> 节选:</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">Total 190,612 finalizable objects, 5,249,888 bytes</span><br><span class="line">Heap 0:</span><br><span class="line">  generation 0: 0 objects</span><br><span class="line">  generation 1: 188,599 objects</span><br><span class="line">  generation 2: 0 objects</span><br><span class="line">Ready for finalization: 2,009 objects</span><br><span class="line"></span><br><span class="line">Top finalizable types:</span><br><span class="line">  System.WeakReference                                       171,474</span><br><span class="line">  ConditionalWeakTable&lt;,&gt;+Container                          12,356</span><br><span class="line">  Reflection.Emit.DynamicResolver                            2,881</span><br><span class="line">  TextEditor (WPF)                                              301</span><br><span class="line">  Baml2006SchemaContext                                         266</span><br><span class="line">  WeakReference&lt;Object&gt;                                         115</span><br><span class="line">  BitmapSourceSafeMILHandle                                     121</span><br><span class="line">  SkiaSharp.SKTextBlob                                           70   ← LiveCharts 2 渲染对象</span><br><span class="line">  ...</span><br></pre></td></tr></table></figure>
+
+<p><strong><code>gchandles</code></strong></p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">Pinned Handles:        1</span><br><span class="line">Ref Count Handles:     210</span><br><span class="line">Weak Long Handles:     4,031</span><br><span class="line">Weak Short Handles:  165,482</span><br><span class="line">Dependent Handles:    31,779</span><br></pre></td></tr></table></figure>
+
+<h6 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h6><ol>
+<li><strong>WPF DependencyProperty 系统是 GC 压力的最大来源</strong>:<code>ConditionalWeakTable</code>、<code>EffectiveValueEntry</code>、<code>WeakReference</code> 三者合计占总对象的 ~30%、总大小的 ~25%——这是 WPF 必然的固有开销,不属于泄漏。</li>
+<li><strong>MVVM 通知订阅累积</strong>:<code>EventHandler&lt;PropertyChangedEventArgs&gt;</code> 51,706 个——每个 ViewModel 的每个属性都生成一个订阅实例。这通常<strong>不</strong>构成泄漏,但若 ViewModel 持有不当会持续增长。</li>
+<li><strong>66 个 &gt; 500 KB 的碎片块</strong>——Gen 2 中存在显著的<strong>对象代际交错</strong>:WPF 的 <code>EffectiveValueEntry[]</code>、<code>BindingExpression</code>、<code>WeakReference</code> 频繁被释放,导致 LOH&#x2F;Gen 2 内出现大量空洞。这本身不致命,但会随运行时间持续增长。</li>
+<li><strong>GC 句柄</strong>:165k 弱短句柄、31k 依赖句柄,数量偏高但与 WPF 应用规模一致;<strong>未发现句柄泄漏</strong>(没有持续增长证据,因为只有 1 帧快照)。</li>
+<li><strong>终结队列</strong>:190,612 个待终结对象,2009 个 ready——其中 171k 是 <code>WeakReference</code>(本身不需要终结,出现在这里是 GC 内部统计),2.8k 是 <code>DynamicResolver</code>(XAML 反射发出),301 个 <code>TextEditor</code>、266 个 <code>Baml2006SchemaContext</code>——后者通常在 Window 关闭后随 GC 释放,<strong>当前堆中 266 个 + 301 个</strong>说明<strong>多个 XAML Window 可能没有关闭,或者被某些全局对象持有引用</strong>。这是一处<strong>值得关注的潜在保留根</strong>。</li>
+</ol>
+<h5 id="确定是否异常终止-1"><a href="#确定是否异常终止-1" class="headerlink" title="确定是否异常终止"></a>确定是否异常终止</h5><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_">#</span><span class="language-bash">取堆上残留异常对象</span></span><br><span class="line">dotnet-dump analyze &quot;D:\dump\IonImplantationSystem.exe_260904_144215.dmp&quot; \</span><br><span class="line">-c &quot;dumpexceptions&quot; -c &quot;exit&quot;</span><br><span class="line"></span><br><span class="line">Address      MethodTable  Message              Name</span><br><span class="line">02254ec00088 ...a90       &lt;null&gt;               System.OutOfMemoryException          ← .NET 预分配占位</span><br><span class="line">02254ec00108 ...b90       &lt;null&gt;               System.StackOverflowException        ← .NET 预分配占位</span><br><span class="line">02254ec00188 ...c90       &lt;null&gt;               System.ExecutionEngineException      ← .NET 预分配占位</span><br><span class="line">0225573885f8 ...ec8       Modbus               System.TimeoutException              ← 真实抛出!</span><br><span class="line">   StackFrame: Hardware.TempratureController.ZTIO.ModbusHandler+&lt;ReadHoldingRegistersAsync&gt;d__34.MoveNext()</span><br><span class="line"></span><br><span class="line">Total: 4 objects</span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">仅 4 个对象,其中 3 个为 .NET 预分配占位(OOM/StackOverflow/ExecutionEngine)</span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">-&gt; 没有挂起未处理的异常</span></span><br><span class="line"><span class="meta prompt_"></span></span><br><span class="line"><span class="meta prompt_">#</span><span class="language-bash">解码线程状态位</span></span><br><span class="line">dotnet-dump analyze &quot;D:\dump\IonImplantationSystem.exe_260904_144215.dmp&quot; \</span><br><span class="line">-c &quot;threadstate 26020&quot; -c &quot;threadstate 102b220&quot; -c &quot;threadstate 202b220&quot; \</span><br><span class="line">    -c &quot;threadstate 20220&quot; -c &quot;threadstate 2b220&quot; -c &quot;threadstate 21220&quot; \</span><br><span class="line">    -c &quot;threadstate 302b220&quot; -c &quot;exit&quot;</span><br></pre></td></tr></table></figure>
+
+<h5 id="取异步状态机全景"><a href="#取异步状态机全景" class="headerlink" title="取异步状态机全景"></a>取异步状态机全景</h5><figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta prompt_"># </span><span class="language-bash">取异步状态机(merged 视图)</span></span><br><span class="line">dotnet-dump analyze &quot;D:\dump\IonImplantationSystem.exe_260904_144215.dmp&quot; \</span><br><span class="line"> -c &quot;dumpasync&quot; -c &quot;exit&quot;</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>状态机类型</th>
+<th>关联硬件&#x2F;业务</th>
+<th>当前 await 点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>CombineDataProvider.ReadTask</code></td>
+<td>工业控制计算机 UDP 接收</td>
+<td>实际在 <code>UdpClient.Receive</code> 阻塞</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>BokePumpController.SendReadCommandTask</code>(4th iter)</td>
+<td>bokebump Modbus 轮询</td>
+<td><code>Task.Delay</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>IHCControl.Connect</code></td>
+<td>IHC lightlink 连接尝试</td>
+<td><code>Task</code> 等待</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>TemperatureControllerController.StartReadData</code>(5th iter)</td>
+<td>温控仪周期读取</td>
+<td><code>Task.DelayWithCancellation</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>Beckhoff_PLC.ReadTask</code>(0 iter)</td>
+<td>TwinCAT PLC 周期读</td>
+<td><code>Task.Delay</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>DoseController.promiseReadAsync</code> → <code>ReadTask</code>(1 iter)</td>
+<td>剂量控制器周期读</td>
+<td><code>Task.Delay</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>BeamOperationViewModel.RtCalcRipple</code></td>
+<td>实时波纹计算</td>
+<td><code>Task.Delay</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>CombineDataProvider.SaveUDPData2File</code></td>
+<td>UDP 数据落盘</td>
+<td><code>Task.Delay</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>BeamOperationViewModel.UpdateFilamentStatusColor</code></td>
+<td>灯丝状态灯刷新</td>
+<td><code>Task.Delay</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>IHCControl.SaveIHCData2File</code></td>
+<td>IHC 数据落盘</td>
+<td><code>Task.Delay</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>AutoSetupBeam.SetBiasControlIHCOperate</code>(state&#x3D;-1)</td>
+<td><strong>自动束流建立</strong></td>
+<td>正在驱动下一个状态</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>WebView2HtmlBehavior.EnsureInitializedAsync</code></td>
+<td>Maintain 模块 WebView2</td>
+<td>等待 WebView2 初始化</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>CommandSender.ReadTask</code></td>
+<td>工控机命令 UDP 接收</td>
+<td>实际在 <code>recvfrom</code> 阻塞(线程 19)</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>MainWindowViewModel.UpdateCurrentDateTime</code></td>
+<td>顶栏时钟</td>
+<td><code>Task.Delay</code></td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>CommandSender.ParseTask</code></td>
+<td>工控机命令解析</td>
+<td><code>Task.Delay</code></td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>HardwareManager.MonitorTask</code></td>
+<td>硬件状态总监控</td>
+<td><code>Task.Delay</code></td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>DoseController.SendTask</code>(3rd iter)</td>
+<td>剂量控制器发送</td>
+<td><code>Task.Delay</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>进程同时运行 17 个 async 状态机</p>
+</blockquote>
+</article><div class="post-copyright"><div class="copyright-cc-box"><i class="anzhiyufont anzhiyu-icon-copyright"></i></div><div class="post-copyright__author_box"><a class="post-copyright__author_img" href="/" title="头像"><img class="post-copyright__author_img_back" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/Avatar.jpeg" title="头像" alt="头像"><img class="post-copyright__author_img_front" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/Avatar.jpeg" title="头像" alt="头像"></a><div class="post-copyright__author_name">Zeno Qin</div><div class="post-copyright__author_desc">Zeno Qin's blog</div></div><div class="post-copyright__post__info"><a class="post-copyright__original" title="该文章为原创文章，注意版权协议" href="https://che77a38.github.io/posts/dump%E5%88%86%E6%9E%90/">原创</a><a class="post-copyright-title"><span onclick="rm.copyPageUrl('https://che77a38.github.io/posts/dump%E5%88%86%E6%9E%90/')">dump分析</span></a></div><div class="post-tools" id="post-tools"><div class="post-tools-left"><div class="rewardLeftButton"></div><div class="shareRight"><div class="share-link mobile"><div class="share-qrcode"><div class="share-button" title="使用手机访问这篇文章"><i class="anzhiyufont anzhiyu-icon-qrcode"></i></div><div class="share-main"><div class="share-main-all"><div id="qrcode" title="https://che77a38.github.io/posts/dump%E5%88%86%E6%9E%90/"></div><div class="reward-dec">使用手机访问这篇文章</div></div></div></div></div><div class="share-link weibo"><a class="share-button" target="_blank" href="https://service.weibo.com/share/share.php?title=dump分析&amp;url=https://che77a38.github.io/posts/dump%E5%88%86%E6%9E%90/&amp;pic=" rel="external nofollow noreferrer noopener"><i class="anzhiyufont anzhiyu-icon-weibo"></i></a></div><script>function copyCurrentPageUrl() {
+  var currentPageUrl = window.location.href;
+  var input = document.createElement("input");
+  input.setAttribute("value", currentPageUrl);
+  document.body.appendChild(input);
+  input.select();
+  input.setSelectionRange(0, 99999);
+  document.execCommand("copy");
+  document.body.removeChild(input);
+}</script><div class="share-link copyurl"><div class="share-button" id="post-share-url" title="复制链接" onclick="copyCurrentPageUrl()"><i class="anzhiyufont anzhiyu-icon-link"></i></div></div></div></div></div><div class="post-copyright__notice"><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来自 <a href="https://che77a38.github.io" target="_blank">Zeno Qin的个人博客</a>！</span></div></div><div class="post-tools-right"><div class="tag_share"><div class="post-meta__box"><div class="post-meta__box__tag-list"><a class="post-meta__box__tags" href="/tags/%E8%B0%83%E8%AF%95/"><span class="tags-punctuation"> <i class="anzhiyufont anzhiyu-icon-tag"></i></span>调试<span class="tagsPageCount">3</span></a></div></div></div><div class="post_share"><div class="social-share" data-image="/img/Avatar.jpeg" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.cbd.int/butterfly-extsrc@1.1.3/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"/><script src="https://cdn.cbd.int/butterfly-extsrc@1.1.3/sharejs/dist/js/social-share.min.js" defer="defer"></script></div></div><nav class="pagination-post" id="pagination"><div class="prev-post pull-left"><a href="/posts/javascript/"><img class="prev-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="pagination-info"><div class="label">上一篇</div><div class="prev_info">javascript</div></div></a></div><div class="next-post pull-right"><a href="/posts/WinDbg%E8%B0%83%E8%AF%95%E5%99%A8/"><img class="next-cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="pagination-info"><div class="label">下一篇</div><div class="next_info">WinDbg调试器</div></div></a></div></nav><div class="relatedPosts"><div class="headline"><i class="anzhiyufont anzhiyu-icon-thumbs-up fa-fw" style="font-size: 1.5rem; margin-right: 4px"></i><span>喜欢这篇文章的人也看了</span></div><div class="relatedPosts-list"><div><a href="/posts/WinDbg%E8%B0%83%E8%AF%95%E5%99%A8/" title="WinDbg调试器"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/" alt="cover"><div class="content is-center"><div class="date"><i class="anzhiyufont anzhiyu-icon-calendar-days fa-fw"></i> 2023-11-24</div><div class="title">WinDbg调试器</div></div></a></div><div><a href="/posts/%E8%B0%83%E8%AF%95%E7%9B%B8%E5%85%B3/" title="调试相关"><img class="cover" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/" alt="cover"><div class="content is-center"><div class="date"><i class="anzhiyufont anzhiyu-icon-calendar-days fa-fw"></i> 2023-11-24</div><div class="title">调试相关</div></div></a></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info"><div class="card-content"><div class="author-info-avatar"><img class="avatar-img" src= "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" onerror="this.onerror=null,this.src=&quot;/img/404.jpg&quot;" data-lazy-src="/img/Avatar.jpeg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info__description">欢迎来到Zeno Qin的个人博客</div><div class="author-info__bottom-group"><a class="author-info__bottom-group-left" href="/"><h1 class="author-info__name">Zeno Qin</h1><div class="author-info__desc">Zeno Qin's blog</div></a><div class="card-info-social-icons is-center"><a class="social-icon faa-parent animated-hover" href="https://github.com/che77a38" target="_blank" title="Github"><i class="anzhiyufont anzhiyu-icon-github"></i></a></div></div></div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="anzhiyufont anzhiyu-icon-bars"></i><span>文章目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#Windows%E4%B8%8A%E7%A8%8B%E5%BA%8FDump%E6%96%87%E4%BB%B6%E5%88%86%E6%9E%90"><span class="toc-number">1.</span> <span class="toc-text">Windows上程序Dump文件分析</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%80%E6%96%B0%E7%9A%84Windbg%E5%AE%89%E8%A3%85"><span class="toc-number">1.1.</span> <span class="toc-text">最新的Windbg安装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%94%9F%E6%88%90%E8%BD%AC%E5%82%A8%E6%96%87%E4%BB%B6"><span class="toc-number">1.2.</span> <span class="toc-text">生成转储文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#PDB%E6%96%87%E4%BB%B6%E8%AF%A6%E8%A7%A3"><span class="toc-number">1.3.</span> <span class="toc-text">PDB文件详解</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#PDB-%E6%96%87%E4%BB%B6%E5%8C%85%E5%90%AB%E7%9A%84%E6%A0%B8%E5%BF%83%E4%BF%A1%E6%81%AF"><span class="toc-number">1.3.1.</span> <span class="toc-text">PDB 文件包含的核心信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#PDB-%E7%9A%84%E4%B8%BB%E8%A6%81%E4%BD%9C%E7%94%A8"><span class="toc-number">1.3.2.</span> <span class="toc-text">PDB 的主要作用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#PDB%E4%B8%8E%E7%94%9F%E6%88%90EXE-DLL%E7%9A%84%E5%8C%B9%E9%85%8D%E6%9C%BA%E5%88%B6"><span class="toc-number">1.3.3.</span> <span class="toc-text">PDB与生成EXE&#x2F;DLL的匹配机制</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#PDB%E6%96%87%E4%BB%B6%E7%94%9F%E6%88%90"><span class="toc-number">1.3.4.</span> <span class="toc-text">PDB文件生成</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%BB%98%E8%AE%A4%E8%B7%AF%E5%BE%84"><span class="toc-number">1.3.5.</span> <span class="toc-text">常见默认路径</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%88%86%E6%9E%90%E7%8E%AF%E5%A2%83%E6%90%AD%E5%BB%BA"><span class="toc-number">1.4.</span> <span class="toc-text">分析环境搭建</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%91%BD%E4%BB%A4%E8%A1%8C%E4%B8%AD%E9%85%8D%E7%BD%AE%E6%BA%90%E7%A0%81%E8%B7%AF%E5%BE%84%E4%B8%8E%E7%AC%A6%E5%8F%B7%E8%B7%AF%E5%BE%84"><span class="toc-number">1.4.1.</span> <span class="toc-text">命令行中配置源码路径与符号路径</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8A%A0%E8%BD%BDdump%E4%B8%8E%E7%AC%A6%E5%8F%B7%E6%AD%A5%E9%AA%A4"><span class="toc-number">1.5.</span> <span class="toc-text">加载dump与符号步骤</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%AE%8C%E6%95%B4-Dump-%E5%88%86%E6%9E%90%E5%85%A8%E6%B5%81%E7%A8%8B"><span class="toc-number">1.6.</span> <span class="toc-text">完整 Dump 分析全流程</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%A8%8B%E5%BA%8F%E5%B4%A9%E6%BA%83%E9%97%AA%E9%80%80%E5%BC%82%E5%B8%B8%E9%80%80%E5%87%BA%E7%9A%84%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-number">1.6.1.</span> <span class="toc-text">程序崩溃闪退异常退出的分析流程</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%86%85%E5%AD%98%E7%A2%8E%E7%89%87%E3%80%81%E5%86%85%E5%AD%98%E6%B3%84%E6%BC%8F%E3%80%81%E5%86%85%E5%AD%98%E4%B8%8D%E8%B6%B3%E7%9A%84%E5%88%86%E6%9E%90%E6%B5%81%E7%A8%8B"><span class="toc-number">1.6.2.</span> <span class="toc-text">内存碎片、内存泄漏、内存不足的分析流程</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%9A%E4%BD%8D%E5%AF%BC%E8%87%B4%E7%A2%8E%E7%89%87%E7%9A%84%E6%A0%B8%E5%BF%83%E5%88%86%E9%85%8D%E6%BA%90"><span class="toc-number">1.6.3.</span> <span class="toc-text">定位导致碎片的核心分配源</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%89%BE%E5%88%B0%E5%88%86%E9%85%8D%E8%B0%83%E7%94%A8%E6%A0%88%E5%AE%9A%E4%BD%8D%E5%88%B0%E5%85%B7%E4%BD%93%E4%BB%A3%E7%A0%81"><span class="toc-number">1.6.4.</span> <span class="toc-text">找到分配调用栈定位到具体代码</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%92%88%E5%AF%B9-NET%E7%A8%8B%E5%BA%8F%E7%9A%84%E8%A1%A5%E5%85%85"><span class="toc-number">1.6.4.1.</span> <span class="toc-text">针对.NET程序的补充</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%8C%87%E4%BB%A4-eeheap-gc%E8%AF%A6%E8%A7%A3"><span class="toc-number">1.6.4.1.1.</span> <span class="toc-text">指令!eeheap -gc详解</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A0%86%E6%8D%9F%E5%9D%8F%E5%AF%BC%E8%87%B4%E5%86%85%E5%AD%98%E8%B5%84%E6%BA%90%E4%B8%8D%E8%B6%B3%E6%8E%92%E6%9F%A5%E5%9C%BA%E6%99%AF"><span class="toc-number">1.7.</span> <span class="toc-text">堆损坏导致内存资源不足排查场景</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#WFP%E4%B8%AD%E5%AF%BC%E8%87%B4%E5%8E%9F%E5%9B%A0"><span class="toc-number">1.7.1.</span> <span class="toc-text">WFP中导致原因</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%BA%9B%E6%8C%87%E4%BB%A4%E7%9B%98%E7%82%B9"><span class="toc-number">1.8.</span> <span class="toc-text">一些指令盘点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Global-Flags"><span class="toc-number">1.9.</span> <span class="toc-text">Global Flags</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%AE%89%E8%A3%85%E6%96%B9%E5%BC%8F"><span class="toc-number">1.9.1.</span> <span class="toc-text">安装方式</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#windows-SDK"><span class="toc-number">1.9.1.1.</span> <span class="toc-text">windows SDK</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%80%9A%E8%BF%87-WinDbg-Preview%EF%BC%88%E5%BE%AE%E8%BD%AF%E5%95%86%E5%BA%97%E7%89%88%EF%BC%89%E5%AE%89%E8%A3%85"><span class="toc-number">1.9.1.2.</span> <span class="toc-text">通过 WinDbg Preview（微软商店版）安装</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E6%96%B9%E5%BC%8F"><span class="toc-number">1.9.1.3.</span> <span class="toc-text">使用方式</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%BC%80%E5%90%AFPageHeap%E6%93%8D%E4%BD%9C"><span class="toc-number">1.9.1.3.1.</span> <span class="toc-text">开启PageHeap操作</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#SOS%E4%BA%A4%E4%BA%92%E6%8C%87%E4%BB%A4%E7%9B%98%E7%82%B9"><span class="toc-number">1.10.</span> <span class="toc-text">SOS交互指令盘点</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%AF%A6%E7%BB%86%E8%AE%B0%E5%BD%95%E5%88%86%E6%9E%90%E8%BF%87%E7%A8%8B"><span class="toc-number">1.10.1.</span> <span class="toc-text">详细记录分析过程</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AC%A1"><span class="toc-number">1.10.1.1.</span> <span class="toc-text">第一次</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AC%A1"><span class="toc-number">1.10.1.2.</span> <span class="toc-text">第二次</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E7%A1%AE%E5%AE%9Adump%E7%B1%BB%E5%9E%8B"><span class="toc-number">1.10.1.2.1.</span> <span class="toc-text">确定dump类型</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E7%A1%AE%E5%AE%9A%E6%98%AF%E5%90%A6%E5%BC%82%E5%B8%B8%E7%BB%88%E6%AD%A2"><span class="toc-number">1.10.1.2.2.</span> <span class="toc-text">确定是否异常终止</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%88%97%E5%87%BA%E6%89%98%E7%AE%A1%E7%BA%BF%E7%A8%8B-CLR-%E8%A7%86%E5%9B%BE"><span class="toc-number">1.10.1.2.3.</span> <span class="toc-text">列出托管线程(CLR 视图)</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%8F%96%E5%85%B3%E9%94%AE%E7%BA%BF%E7%A8%8B%E7%9A%84%E6%89%98%E7%AE%A1%E6%A0%88"><span class="toc-number">1.10.1.2.4.</span> <span class="toc-text">取关键线程的托管栈</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%8F%96GC%E5%A0%86%E4%B8%8E%E7%BA%BF%E7%A8%8B%E6%B1%A0"><span class="toc-number">1.10.1.2.5.</span> <span class="toc-text">取GC堆与线程池</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8B%E7%A2%8E%E7%89%87%E4%BF%A1%E6%81%AF"><span class="toc-number">1.10.1.2.6.</span> <span class="toc-text">查看碎片信息</span></a><ol class="toc-child"><li class="toc-item toc-level-6"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-number">1.10.1.2.6.1.</span> <span class="toc-text">总结</span></a></li></ol></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E7%A1%AE%E5%AE%9A%E6%98%AF%E5%90%A6%E5%BC%82%E5%B8%B8%E7%BB%88%E6%AD%A2-1"><span class="toc-number">1.10.1.2.7.</span> <span class="toc-text">确定是否异常终止</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E5%8F%96%E5%BC%82%E6%AD%A5%E7%8A%B6%E6%80%81%E6%9C%BA%E5%85%A8%E6%99%AF"><span class="toc-number">1.10.1.2.8.</span> <span class="toc-text">取异步状态机全景</span></a></li></ol></li></ol></li></ol></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="anzhiyufont anzhiyu-icon-history"></i><span>最近发布</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/AI%E8%AE%BE%E8%AE%A1%E7%9B%B8%E5%85%B3/" title="AI设计相关">AI设计相关</a><time datetime="2026-11-27T09:11:51.834Z" title="发表于 2026-11-27 17:11:51">2026-11-27</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/AI%E7%9B%B8%E5%85%B3%E5%BC%80%E5%8F%91/" title="AI相关开发">AI相关开发</a><time datetime="2026-11-03T04:10:44.696Z" title="发表于 2026-11-03 12:10:44">2026-11-03</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/claude%20code%E7%9B%B8%E5%85%B3/" title="claude code相关">claude code相关</a><time datetime="2026-11-02T03:15:52.296Z" title="发表于 2026-11-02 11:15:52">2026-11-02</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/Agent%E5%BC%80%E5%8F%91/" title="Agent开发">Agent开发</a><time datetime="2026-11-02T03:15:01.520Z" title="发表于 2026-11-02 11:15:01">2026-11-02</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/posts/%E6%9C%BA%E5%99%A8%E5%AD%A6%E4%B9%A0/" title="机器学习">机器学习</a><time datetime="2026-10-22T08:43:49.081Z" title="发表于 2026-10-22 16:43:49">2026-10-22</time></div></div></div></div></div></div></div></main><footer id="footer"><div id="footer-wrap"></div><div id="footer-bar"><div class="footer-bar-links"><div class="footer-bar-left"><div id="footer-bar-tips"><div class="copyright">&copy;2020 - 2026 By <a class="footer-bar-link" href="/" title="Zeno Qin" target="_blank">Zeno Qin</a></div></div><div id="footer-type-tips"></div></div><div class="footer-bar-right"><a class="footer-bar-link" target="_blank" rel="noopener" href="https://github.com/anzhiyu-c/hexo-theme-anzhiyu"></a></div></div></div></footer></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="sidebar-site-data site-data is-center"><a href="/archives/" title="archive"><div class="headline">文章</div><div class="length-num">98</div></a><a href="/tags/" title="tag"><div class="headline">标签</div><div class="length-num">68</div></a><a href="/categories/" title="category"><div class="headline">分类</div><div class="length-num">7</div></a></div><span class="sidebar-menu-item-title">功能</span><div class="sidebar-menu-item"><a class="darkmode_switchbutton menu-child" href="javascript:void(0);" title="显示模式"><i class="anzhiyufont anzhiyu-icon-circle-half-stroke"></i><span>显示模式</span></a></div><span class="sidebar-menu-item-title">标签</span><div class="card-tags"><div class="item-headline"></div><div class="card-tag-cloud"><a href="/tags/AI/" style="font-size: 0.88rem;">AI<sup>5</sup></a><a href="/tags/ASP-NET/" style="font-size: 0.88rem;">ASP.NET<sup>1</sup></a><a href="/tags/Agent/" style="font-size: 0.88rem;">Agent<sup>1</sup></a><a href="/tags/C/" style="font-size: 0.88rem;">C#<sup>4</sup></a><a href="/tags/C/" style="font-size: 0.88rem;">C++<sup>5</sup></a><a href="/tags/Claude-Code/" style="font-size: 0.88rem;">Claude Code<sup>1</sup></a><a href="/tags/C%E8%AF%AD%E8%A8%80/" style="font-size: 0.88rem;">C语言<sup>1</sup></a><a href="/tags/ESP32/" style="font-size: 0.88rem;">ESP32<sup>1</sup></a><a href="/tags/FPS/" style="font-size: 0.88rem;">FPS<sup>1</sup></a><a href="/tags/HTML/" style="font-size: 0.88rem;">HTML<sup>1</sup></a><a href="/tags/MFC/" style="font-size: 0.88rem;">MFC<sup>1</sup></a><a href="/tags/PE/" style="font-size: 0.88rem;">PE<sup>1</sup></a><a href="/tags/QT/" style="font-size: 0.88rem;">QT<sup>1</sup></a><a href="/tags/Skills/" style="font-size: 0.88rem;">Skills<sup>1</sup></a><a href="/tags/WPF/" style="font-size: 0.88rem;">WPF<sup>3</sup></a><a href="/tags/ai/" style="font-size: 0.88rem;">ai<sup>3</sup></a><a href="/tags/cmake/" style="font-size: 0.88rem;">cmake<sup>1</sup></a><a href="/tags/doxygen/" style="font-size: 0.88rem;">doxygen<sup>1</sup></a><a href="/tags/git/" style="font-size: 0.88rem;">git<sup>1</sup></a><a href="/tags/json/" style="font-size: 0.88rem;">json<sup>1</sup></a><a href="/tags/nas/" style="font-size: 0.88rem;">nas<sup>1</sup></a><a href="/tags/ppt/" style="font-size: 0.88rem;">ppt<sup>1</sup></a><a href="/tags/python/" style="font-size: 0.88rem;">python<sup>1</sup></a><a href="/tags/slidev/" style="font-size: 0.88rem;">slidev<sup>1</sup></a><a href="/tags/xml/" style="font-size: 0.88rem;">xml<sup>1</sup></a><a href="/tags/yaml/" style="font-size: 0.88rem;">yaml<sup>1</sup></a><a href="/tags/%E4%BB%A3%E7%A0%81%E8%A7%84%E8%8C%83/" style="font-size: 0.88rem;">代码规范<sup>1</sup></a><a href="/tags/%E5%86%85%E6%A0%B8/" style="font-size: 0.88rem;">内核<sup>3</sup></a><a href="/tags/%E5%86%85%E6%A0%B8%E7%9B%B8%E5%85%B3/" style="font-size: 0.88rem;">内核相关<sup>5</sup></a><a href="/tags/%E5%89%8D%E7%AB%AF/" style="font-size: 0.88rem;">前端<sup>1</sup></a><a href="/tags/%E5%90%8E%E7%AB%AF/" style="font-size: 0.88rem;">后端<sup>1</sup></a><a href="/tags/%E5%A4%9A%E7%BA%BF%E7%A8%8B/" style="font-size: 0.88rem;">多线程<sup>1</sup></a><a href="/tags/%E5%BC%80%E5%8F%91/" style="font-size: 0.88rem;">开发<sup>4</sup></a><a href="/tags/%E6%8A%80%E6%9C%AF/" style="font-size: 0.88rem;">技术<sup>5</sup></a><a href="/tags/%E7%94%9F%E6%B4%BB/" style="font-size: 0.88rem;">生活<sup>3</sup></a><a href="/tags/%E7%BD%91%E7%BB%9C/" style="font-size: 0.88rem;">网络<sup>3</sup></a><a href="/tags/%E8%AE%BE%E8%AE%A1/" style="font-size: 0.88rem;">设计<sup>1</sup></a><a href="/tags/%E8%B0%83%E8%AF%95/" style="font-size: 0.88rem;">调试<sup>3</sup></a><a href="/tags/%E9%80%86%E5%90%91/" style="font-size: 0.88rem;">逆向<sup>6</sup></a><a href="/tags/%E9%AD%94%E6%B3%95/" style="font-size: 0.88rem;">魔法<sup>1</sup></a></div></div><hr/></div></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="anzhiyufont anzhiyu-icon-book-open"></i></button><button id="translateLink" type="button" title="简繁转换">繁</button><button id="darkmode" type="button" title="浅色和深色模式转换"><i class="anzhiyufont anzhiyu-icon-circle-half-stroke"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="anzhiyufont anzhiyu-icon-arrows-left-right"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="anzhiyufont anzhiyu-icon-gear"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="anzhiyufont anzhiyu-icon-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><i class="anzhiyufont anzhiyu-icon-arrow-up"></i></button></div></div><div id="nav-music"><a id="nav-music-hoverTips" onclick="anzhiyu.musicToggle()" accesskey="m">播放音乐</a><div id="console-music-bg"></div><meting-js id="8152976493" server="netease" type="playlist" mutex="true" preload="none" theme="var(--anzhiyu-main)" data-lrctype="0" order="random" volume="0.7"></meting-js></div><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="anzhiyufont anzhiyu-icon-xmark"></i></button></nav><div class="is-center" id="loading-database"><i class="anzhiyufont anzhiyu-icon-spinner anzhiyu-pulse-icon"></i><span>  数据库加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div></div></div><div id="search-mask"></div></div><div id="rightMenu"><div class="rightMenu-group rightMenu-small"><div class="rightMenu-item" id="menu-backward"><i class="anzhiyufont anzhiyu-icon-arrow-left"></i></div><div class="rightMenu-item" id="menu-forward"><i class="anzhiyufont anzhiyu-icon-arrow-right"></i></div><div class="rightMenu-item" id="menu-refresh"><i class="anzhiyufont anzhiyu-icon-arrow-rotate-right" style="font-size: 1rem;"></i></div><div class="rightMenu-item" id="menu-top"><i class="anzhiyufont anzhiyu-icon-arrow-up"></i></div></div><div class="rightMenu-group rightMenu-line rightMenuPlugin"><div class="rightMenu-item" id="menu-copytext"><i class="anzhiyufont anzhiyu-icon-copy"></i><span>复制选中文本</span></div><div class="rightMenu-item" id="menu-pastetext"><i class="anzhiyufont anzhiyu-icon-paste"></i><span>粘贴文本</span></div><a class="rightMenu-item" id="menu-commenttext"><i class="anzhiyufont anzhiyu-icon-comment-medical"></i><span>引用到评论</span></a><div class="rightMenu-item" id="menu-newwindow"><i class="anzhiyufont anzhiyu-icon-window-restore"></i><span>新窗口打开</span></div><div class="rightMenu-item" id="menu-copylink"><i class="anzhiyufont anzhiyu-icon-link"></i><span>复制链接地址</span></div><div class="rightMenu-item" id="menu-copyimg"><i class="anzhiyufont anzhiyu-icon-images"></i><span>复制此图片</span></div><div class="rightMenu-item" id="menu-downloadimg"><i class="anzhiyufont anzhiyu-icon-download"></i><span>下载此图片</span></div><div class="rightMenu-item" id="menu-newwindowimg"><i class="anzhiyufont anzhiyu-icon-window-restore"></i><span>新窗口打开图片</span></div><div class="rightMenu-item" id="menu-search"><i class="anzhiyufont anzhiyu-icon-magnifying-glass"></i><span>站内搜索</span></div><div class="rightMenu-item" id="menu-searchBaidu"><i class="anzhiyufont anzhiyu-icon-magnifying-glass"></i><span>百度搜索</span></div><div class="rightMenu-item" id="menu-music-toggle"><i class="anzhiyufont anzhiyu-icon-play"></i><span>播放音乐</span></div><div class="rightMenu-item" id="menu-music-back"><i class="anzhiyufont anzhiyu-icon-backward"></i><span>切换到上一首</span></div><div class="rightMenu-item" id="menu-music-forward"><i class="anzhiyufont anzhiyu-icon-forward"></i><span>切换到下一首</span></div><div class="rightMenu-item" id="menu-music-playlist" onclick="window.open(&quot;https://y.qq.com/n/ryqq/playlist/8802438608&quot;, &quot;_blank&quot;);" style="display: none;"><i class="anzhiyufont anzhiyu-icon-radio"></i><span>查看所有歌曲</span></div><div class="rightMenu-item" id="menu-music-copyMusicName"><i class="anzhiyufont anzhiyu-icon-copy"></i><span>复制歌名</span></div></div><div class="rightMenu-group rightMenu-line rightMenuOther"><a class="rightMenu-item menu-link" id="menu-randomPost"><i class="anzhiyufont anzhiyu-icon-shuffle"></i><span>随便逛逛</span></a><a class="rightMenu-item menu-link" href="/categories/"><i class="anzhiyufont anzhiyu-icon-cube"></i><span>博客分类</span></a><a class="rightMenu-item menu-link" href="/tags/"><i class="anzhiyufont anzhiyu-icon-tags"></i><span>文章标签</span></a></div><div class="rightMenu-group rightMenu-line rightMenuOther"><a class="rightMenu-item" id="menu-copy" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-copy"></i><span>复制地址</span></a><a class="rightMenu-item" id="menu-commentBarrage" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-message"></i><span class="menu-commentBarrage-text">关闭热评</span></a><a class="rightMenu-item" id="menu-darkmode" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-circle-half-stroke"></i><span class="menu-darkmode-text">深色模式</span></a><a class="rightMenu-item" id="menu-translate" href="javascript:void(0);"><i class="anzhiyufont anzhiyu-icon-language"></i><span>轉為繁體</span></a></div></div><div id="rightmenu-mask"></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><script src="/js/tw_cn.js"></script><script src="https://cdn.cbd.int/@fancyapps/ui@6.1.6/dist/fancybox/fancybox.umd.js"></script><script src="https://cdn.cbd.int/instant.page@5.2.0/instantpage.js" type="module"></script><script src="https://cdn.cbd.int/vanilla-lazyload@19.1.3/dist/lazyload.iife.min.js"></script><script src="https://cdn.cbd.int/node-snackbar@0.1.16/dist/snackbar.min.js"></script><canvas id="universe"></canvas><script async src="https://npm.elemecdn.com/anzhiyu-theme-static@1.0.0/dark/dark.js"></script><script async src="/anzhiyu/random.js"></script><script src="/js/search/local-search.js"></script><div class="js-pjax"><script>(() => {
+  const $mermaid = document.querySelectorAll('#article-container .mermaid-wrap')
+  if ($mermaid.length === 0) return
+  const runMermaid = () => {
+    window.loadMermaid = true
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default'
+
+    Array.from($mermaid).forEach((item, index) => {
+      const mermaidSrc = item.firstElementChild
+      const mermaidThemeConfig = '%%{init:{ \'theme\':\'' + theme + '\'}}%%\n'
+      const mermaidID = 'mermaid-' + index
+      const mermaidDefinition = mermaidThemeConfig + mermaidSrc.textContent
+
+      const renderFn = mermaid.render(mermaidID, mermaidDefinition)
+
+      const renderV10 = () => {
+        renderFn.then(({svg}) => {
+          mermaidSrc.insertAdjacentHTML('afterend', svg)
+        })
+      }
+
+      const renderV9 = svg => {
+        mermaidSrc.insertAdjacentHTML('afterend', svg)
+      }
+
+      typeof renderFn === 'string' ? renderV9(renderFn) : renderV10()
+    })
+  }
+
+  const loadMermaid = () => {
+    window.loadMermaid ? runMermaid() : getScript('https://cdn.cbd.int/mermaid@11.12.2/dist/mermaid.min.js').then(runMermaid)
+  }
+
+  anzhiyu.addGlobalFn('themeChange', runMermaid, 'mermaid')
+
+  window.pjax ? loadMermaid() : document.addEventListener('DOMContentLoaded', loadMermaid)
+})()</script><input type="hidden" name="page-type" id="page-type" value="post"></div><script>var visitorMail = "";
+</script><script async data-pjax src="https://cdn.cbd.int/anzhiyu-theme-static@1.0.0/waterfall/waterfall.js"></script><script src="https://cdn.cbd.int/qrcodejs@1.0.0/qrcode.min.js"></script><link rel="stylesheet" href="https://cdn.cbd.int/anzhiyu-theme-static@1.1.9/icon/ali_iconfont_css.css"><link rel="stylesheet" href="https://cdn.cbd.int/anzhiyu-theme-static@1.0.0/aplayer/APlayer.min.css" media="print" onload="this.media='all'"><script src="https://cdn.cbd.int/anzhiyu-blog-static@1.0.1/js/APlayer.min.js"></script><script src="https://cdn.cbd.int/hexo-anzhiyu-music@1.0.1/assets/js/Meting2.min.js"></script><script src="https://cdn.cbd.int/pjax@0.2.8/pjax.min.js"></script><script>let pjaxSelectors = ["head > title","#config-diff","#body-wrap","#rightside-config-hide","#rightside-config-show",".js-pjax"]
+var pjax = new Pjax({
+  elements: 'a:not([target="_blank"])',
+  selectors: pjaxSelectors,
+  cacheBust: false,
+  analytics: false,
+  scrollRestoration: false
+})
+
+document.addEventListener('pjax:send', function () {
+  // removeEventListener scroll 
+  anzhiyu.removeGlobalFnEvent('pjax')
+  anzhiyu.removeGlobalFnEvent('themeChange')
+
+  document.getElementById('rightside').classList.remove('rightside-show')
+  
+  if (window.aplayers) {
+    for (let i = 0; i < window.aplayers.length; i++) {
+      if (!window.aplayers[i].options.fixed) {
+        window.aplayers[i].destroy()
+      }
+    }
+  }
+
+  typeof typed === 'object' && typed.destroy()
+
+  //reset readmode
+  const $bodyClassList = document.body.classList
+  $bodyClassList.contains('read-mode') && $bodyClassList.remove('read-mode')
+})
+
+document.addEventListener('pjax:complete', function () {
+  window.refreshFn()
+
+  document.querySelectorAll('script[data-pjax]').forEach(item => {
+    const newScript = document.createElement('script')
+    const content = item.text || item.textContent || item.innerHTML || ""
+    Array.from(item.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value))
+    newScript.appendChild(document.createTextNode(content))
+    item.parentNode.replaceChild(newScript, item)
+  })
+
+  GLOBAL_CONFIG.islazyload && window.lazyLoadInstance.update()
+
+  typeof panguInit === 'function' && panguInit()
+
+  // google analytics
+  typeof gtag === 'function' && gtag('config', '', {'page_path': window.location.pathname});
+
+  // baidu analytics
+  typeof _hmt === 'object' && _hmt.push(['_trackPageview',window.location.pathname]);
+
+  typeof loadMeting === 'function' && document.getElementsByClassName('aplayer').length && loadMeting()
+
+  // prismjs
+  typeof Prism === 'object' && Prism.highlightAll()
+})
+
+document.addEventListener('pjax:error', e => {
+  if (e.request.status === 404) {
+    pjax.loadUrl('/404.html')
+  }
+})</script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script charset="UTF-8" src="https://cdn.cbd.int/anzhiyu-theme-static@1.1.5/accesskey/accesskey.js"></script></div><div id="popup-window"><div class="popup-window-title">通知</div><div class="popup-window-divider"></div><div class="popup-window-content"><div class="popup-tip">你好呀</div><div class="popup-link"><i class="anzhiyufont anzhiyu-icon-arrow-circle-right"></i></div></div></div></body></html>
